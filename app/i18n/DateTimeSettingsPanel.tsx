@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import { useDateTime } from "./DateTimeProvider";
+import { useCurrency } from "./CurrencyProvider";
 import { useNow } from "./useNow";
 import {
   availableTimeZones,
@@ -18,6 +19,13 @@ import {
   NUMBERING_SYSTEMS,
   TIME_FORMATS,
 } from "./datetime-config";
+import {
+  availableCurrencies,
+  CONVERSION_CURRENCIES,
+  CURRENCY_DISPLAYS,
+  CURRENCY_PLACEMENTS,
+  SAMPLE_RATES,
+} from "./currency-config";
 
 const CONVERSION_ZONES = ["UTC", "America/New_York", "Asia/Dubai"];
 
@@ -102,9 +110,45 @@ function LivePreview() {
   );
 }
 
+/* Currency preview: a sample amount in the active currency plus its
+   conversion into the reference currencies (sample rates). */
+function MoneyPreview() {
+  const { prefs, formatMoney, convert, currencyName } = useCurrency();
+  const sample = 48250000;
+
+  return (
+    <div className="rounded-xl border border-border bg-background p-4 text-sm">
+      <div className="text-xs text-muted">{currencyName(prefs.currency)}</div>
+      <div className="mt-1 text-xl font-semibold tabular-nums">
+        {formatMoney(sample)}
+      </div>
+      <div className="mt-3 flex flex-col gap-1 border-t border-border pt-2 text-xs text-muted">
+        {CONVERSION_CURRENCIES.filter((c) => c !== prefs.currency).map((c) => {
+          const converted = convert(sample, prefs.currency, c);
+          return (
+            <div key={c} className="flex justify-between gap-2">
+              <span>{c}</span>
+              <span className="tabular-nums">
+                {converted === null ? "no rate" : formatMoney(converted, c)}
+              </span>
+            </div>
+          );
+        })}
+        {!(prefs.currency in SAMPLE_RATES) && (
+          <div className="text-tertiary">
+            No sample rate for {prefs.currency} — conversion needs a rates
+            API.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function DateTimeSettingsPanel() {
   const [open, setOpen] = useState(false);
   const { prefs, update, reset } = useDateTime();
+  const currency = useCurrency();
 
   return (
     <>
@@ -113,7 +157,7 @@ export function DateTimeSettingsPanel() {
         onClick={() => setOpen(true)}
         className="focus-ring fixed bottom-24 inset-e-6 z-50 rounded-full bg-surface px-4 py-3 text-sm font-medium text-foreground shadow-lg border border-border transition hover:bg-foreground/5"
       >
-        🌐 Date &amp; time
+        🌐 Regional
       </button>
 
       {open && (
@@ -125,7 +169,7 @@ export function DateTimeSettingsPanel() {
           />
           <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold">Date &amp; time</h2>
+              <h2 className="text-base font-semibold">Regional settings</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -197,9 +241,44 @@ export function DateTimeSettingsPanel() {
               </select>
             </Section>
 
+            <MoneyPreview />
+
+            <Section title="Currency">
+              <select
+                value={currency.prefs.currency}
+                onChange={(e) => currency.update({ currency: e.target.value })}
+                className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
+              >
+                {availableCurrencies().map((code) => (
+                  <option key={code} value={code}>
+                    {code} — {currency.currencyName(code)}
+                  </option>
+                ))}
+              </select>
+            </Section>
+
+            <Section title="Currency display">
+              <Chips
+                options={CURRENCY_DISPLAYS}
+                value={currency.prefs.display}
+                onPick={(display) => currency.update({ display })}
+              />
+            </Section>
+
+            <Section title="Currency placement">
+              <Chips
+                options={CURRENCY_PLACEMENTS}
+                value={currency.prefs.placement}
+                onPick={(placement) => currency.update({ placement })}
+              />
+            </Section>
+
             <button
               type="button"
-              onClick={reset}
+              onClick={() => {
+                reset();
+                currency.reset();
+              }}
               className="self-start text-xs text-primary hover:underline"
             >
               Reset to defaults

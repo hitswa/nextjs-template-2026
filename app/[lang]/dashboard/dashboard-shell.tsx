@@ -22,6 +22,7 @@ import { useTheme } from "../../theme/ThemeProvider";
 import { ThemeSettingsPanel } from "../../theme/ThemeSettingsPanel";
 import { LocaleSwitcher } from "../../i18n/LocaleSwitcher";
 import { useDateTime } from "../../i18n/DateTimeProvider";
+import { useCurrency } from "../../i18n/CurrencyProvider";
 import { DateTimeSettingsPanel } from "../../i18n/DateTimeSettingsPanel";
 import { useNow } from "../../i18n/useNow";
 import type { Locale } from "../../i18n/config";
@@ -54,6 +55,7 @@ export function DashboardShell({
   // localized footer clock — null until mounted, so the server-rendered
   // HTML never contains an instant that could mismatch on hydration
   const { formatDateTime } = useDateTime();
+  const { formatMoney } = useCurrency();
   const now = useNow(60_000);
   const logo =
     resolvedMode === "dark"
@@ -190,7 +192,10 @@ export function DashboardShell({
             <div className="text-xs uppercase tracking-widest opacity-70">
               {dict.dashboard.totalNetWorth}
             </div>
-            <div className="h-12 w-72 max-w-full rounded bg-white/20" />
+            {/* sample amount — demonstrates locale/currency prefs */}
+            <div className="text-4xl font-bold tabular-nums">
+              {formatMoney(48250000)}
+            </div>
             <div className="h-5 w-48 max-w-full rounded bg-white/10" />
           </section>
 
