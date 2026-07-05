@@ -35,6 +35,7 @@ import {
  */
 const STYLE_SHEETS: Partial<Record<ThemeStyle, () => Promise<unknown>>> = {
   material: () => import("./styles/material.css"),
+  fluent: () => import("./styles/fluent.css"),
 };
 
 interface ThemeContextValue {
@@ -141,6 +142,52 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
     return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
+  // Reveal tracking (Fluent): the cursor is a light source. Every
+  // `.reveal` / `.reveal-border` element within range gets the pointer
+  // position stamped relative to itself — so borders of NEIGHBORING
+  // tiles glow too, not just the hovered one. rAF-throttled; elements
+  // out of range get the vars cleared (gradient parks off-screen).
+  useEffect(() => {
+    const RANGE = 320; // px beyond the element's box that still lights up
+    let frame = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    const sweep = () => {
+      frame = 0;
+      const els = document.querySelectorAll<HTMLElement>(
+        ".reveal, .reveal-border",
+      );
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        const near =
+          lastX > r.left - RANGE &&
+          lastX < r.right + RANGE &&
+          lastY > r.top - RANGE &&
+          lastY < r.bottom + RANGE;
+        if (near) {
+          el.style.setProperty("--reveal-x", `${(lastX - r.left).toFixed(1)}px`);
+          el.style.setProperty("--reveal-y", `${(lastY - r.top).toFixed(1)}px`);
+        } else {
+          el.style.removeProperty("--reveal-x");
+          el.style.removeProperty("--reveal-y");
+        }
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!frame) frame = requestAnimationFrame(sweep);
+    };
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   const update = useCallback((patch: Partial<ThemeSettings>) => {

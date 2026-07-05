@@ -113,11 +113,14 @@ export const THEME_STYLES: Record<
   fluent: {
     label: "Fluent Design",
     variants: {
+      /* Fluent 2: brand-80 in light, brand-100 in dark */
       default: {
         light: { primary: "#0f6cbd", secondary: "#616161", tertiary: "#c239b3" },
+        dark: { primary: "#479ef5", secondary: "#adadad", tertiary: "#d59dc8" },
       },
       steel: {
         light: { primary: "#38546d", secondary: "#69797e", tertiary: "#d83b01" },
+        dark: { primary: "#7ba7c7", secondary: "#a8b8bd", tertiary: "#f98845" },
       },
     },
   },

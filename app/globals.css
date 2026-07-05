@@ -60,6 +60,20 @@
   /* shadow that cards/surfaces carry — flat by default; elevation-based
      themes (Material) override it */
   --surface-shadow: 0 0 #0000;
+
+  /* acrylic material (overlay surfaces) — nearly opaque by default;
+     transparency-led themes (Fluent, Glass) override tint & blur.
+     color-mix keeps it in sync with the active surface color/mode. */
+  --acrylic-bg: color-mix(in srgb, var(--surface) 92%, transparent);
+  --acrylic-blur: 12px;
+
+  /* reveal highlight — transparent (off) unless a theme opts in */
+  --reveal-color: transparent;
+  --reveal-border-color: transparent;
+
+  /* ambient canvas gradient (Fluent/Mica-style) — plain canvas unless
+     a theme opts in */
+  --background-gradient: none;
 }
 
 /* ── 2. Dark mode ──────────────────────────────────────────────── */
@@ -109,9 +123,7 @@
 
 /* material: fully defined in theme/styles/material.css (loaded on demand) */
 
-:root[data-theme-style="fluent"] {
-  --radius-factor: 0.5; /* Fluent's subtle 2–4px corners */
-}
+/* fluent: fully defined in theme/styles/fluent.css (loaded on demand) */
 
 :root[data-theme-style="shadcn"] {
   --radius-factor: 1;
@@ -314,6 +326,79 @@
   }
 }
 
+@utility acrylic {
+  background-color: var(--acrylic-bg);
+  -webkit-backdrop-filter: blur(var(--acrylic-blur)) saturate(125%);
+  backdrop-filter: blur(var(--acrylic-blur)) saturate(125%);
+}
+
+/* Fluent reveal highlight: a soft light that follows the pointer
+   (ThemeProvider tracks --reveal-x/y). Uses ::before — don't combine
+   with `state-layer` on the same element. Off unless the theme sets
+   --reveal-color. */
+@utility reveal {
+  position: relative;
+  /* own stacking context so the glow (z-index: -1) stays above this
+     element's background instead of escaping behind it */
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1; /* BACKGROUND light: behind the content, above the surface */
+    border-radius: inherit;
+    background: radial-gradient(
+      16rem circle at var(--reveal-x, -50vmax) var(--reveal-y, -50vmax),
+      var(--reveal-color),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(250ms * var(--motion-scale)) var(--motion-ease);
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Fluent reveal border: the cursor acts as a light source and the
+   element's border glows as the pointer approaches — affecting every
+   nearby `reveal-border` element at once, not just the hovered one.
+   ThemeProvider stamps --reveal-x/y on all elements within range.
+   A masked gradient ring: the pseudo covers the element but is masked
+   down to a 1px edge, so only the border lights up. Uses ::after —
+   don't combine with `ripple` on the same element. */
+@utility reveal-border {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    /* wide light with a slow falloff: nearby borders catch a dim edge of
+       the same light field, so the glow reads as continuous across
+       neighboring tiles instead of per-component */
+    background: radial-gradient(
+      20rem circle at var(--reveal-x, -50vmax) var(--reveal-y, -50vmax),
+      var(--reveal-border-color) 0%,
+      transparent 60%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
 @utility state-layer {
   position: relative;
 
@@ -338,7 +423,10 @@
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* fixed so the ambient tint doesn't scroll with content */
+  background-image: var(--background-gradient);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }

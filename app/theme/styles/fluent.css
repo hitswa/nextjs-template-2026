@@ -1,0 +1,130 @@
+/*
+ * Microsoft Fluent 2 theme — token values from the Fluent 2 web spec.
+ * https://fluent2.microsoft.design/
+ *
+ * Loaded on demand by ThemeProvider when style === "fluent".
+ * Brand colors come from the TS registry (mode-aware: brand-80 #0f6cbd
+ * in light, brand-100 #479ef5 in dark).
+ *
+ * Contract mapping (Fluent role → app token):
+ *   neutralBackground3 (canvas) → --background
+ *   neutralBackground1 (cards)  → --surface
+ *   neutralForeground1          → --foreground
+ *   neutralForeground3          → --muted
+ *   neutralStroke2              → --border
+ *
+ * Guard rule (see material.css): a token controlled by a user setting
+ * may only be set behind :not([data-<setting>]).
+ */
+
+/* ── Shape: Fluent's compact corners (small 2px / medium 4px / large 8px);
+   factor 0.5 lands rounded-lg at 4px and cards (2xl) at 8px ── */
+:root[data-theme-style="fluent"]:not([data-radius]) {
+  --radius-factor: 0.5;
+}
+
+/* ── Motion: curveEasyEase; Fluent is quick and understated ── */
+:root[data-theme-style="fluent"]:not([data-motion="playful"]) {
+  --motion-ease: cubic-bezier(0.33, 0, 0.67, 1);
+}
+
+/* ── Light scheme ── */
+:root[data-theme-style="fluent"] {
+  --background: #f5f5f5;
+  --surface: #ffffff;
+  --foreground: #242424;
+  --muted: #616161;
+  --border: #e0e0e0;
+
+  /* nav pane: translucent like Mica — the ambient canvas gradient on
+     <body> shows through, so the tint spans the whole window */
+  --sidebar: rgb(235 235 235 / 0.62);
+  --sidebar-foreground: #424242;
+  --sidebar-active: #242424;
+
+  /* Fluent depth ramp — each level pairs a key light with a tight
+     ambient shadow (shadow2 / shadow8 / shadow16) */
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --elevation-2: 0 4px 8px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --elevation-3: 0 8px 16px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --surface-shadow: var(--elevation-1);
+
+  /* Fluent state layers are more restrained than Material's */
+  --state-hover: 0.05;
+  --state-focus: 0.08;
+  --state-press: 0.08;
+
+  /* acrylic material: strong blur, luminous tint */
+  --acrylic-bg: rgb(252 252 252 / 0.78);
+  --acrylic-blur: 30px;
+
+  /* reveal highlight (signature Fluent hover effect) */
+  --reveal-color: rgb(0 0 0 / 0.04);
+  --reveal-border-color: rgb(0 0 0 / 0.32);
+
+  /* Mica-style ambient canvas: faint brand-tinted washes drifting in
+     from the corners. Built with color-mix on the live brand tokens, so
+     it follows the selected variant/custom colors and stays subtle on
+     both light and dark canvases (not overridden by the dark blocks). */
+  --background-gradient:
+    radial-gradient(
+      55rem circle at 25% 10%,
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      45rem circle at 90% 30%,
+      color-mix(in srgb, var(--tertiary) 11%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      65rem circle at 60% 105%,
+      color-mix(in srgb, var(--primary) 13%, transparent),
+      transparent 65%
+    );
+}
+
+/* ── Dark scheme (OS preference, unless user forced light) ── */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-style="fluent"]:not([data-theme="light"]) {
+    --background: #1b1b1b;
+    --surface: #292929;
+    --foreground: #f5f5f5;
+    --muted: #adadad;
+    --border: #3d3d3d;
+
+    --sidebar: rgb(32 32 32 / 0.62);
+    --sidebar-foreground: #adadad;
+    --sidebar-active: #ffffff;
+
+    /* dark elevation: same geometry, deeper opacities */
+    --elevation-1: 0 1px 2px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+    --elevation-2: 0 4px 8px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+    --elevation-3: 0 8px 16px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+
+    --acrylic-bg: rgb(32 32 32 / 0.78);
+    --reveal-color: rgb(255 255 255 / 0.06);
+    --reveal-border-color: rgb(255 255 255 / 0.4);
+  }
+}
+
+/* ── Dark scheme (user forced dark) ── */
+:root[data-theme-style="fluent"][data-theme="dark"] {
+  --background: #1b1b1b;
+  --surface: #292929;
+  --foreground: #f5f5f5;
+  --muted: #adadad;
+  --border: #3d3d3d;
+
+  --sidebar: rgb(32 32 32 / 0.62);
+  --sidebar-foreground: #adadad;
+  --sidebar-active: #ffffff;
+
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+  --elevation-2: 0 4px 8px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+  --elevation-3: 0 8px 16px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+
+  --acrylic-bg: rgb(32 32 32 / 0.78);
+  --reveal-color: rgb(255 255 255 / 0.06);
+  --reveal-border-color: rgb(255 255 255 / 0.4);
+}

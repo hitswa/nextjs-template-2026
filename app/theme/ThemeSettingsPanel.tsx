@@ -144,7 +144,7 @@ export function ThemeSettingsPanel() {
             onClick={() => setOpen(false)}
             aria-hidden
           />
-          <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto bg-surface p-5 text-foreground shadow-2xl animate-slide-up">
+          <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">Theme settings</h2>
               <button
