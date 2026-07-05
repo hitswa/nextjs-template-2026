@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "ledger": "बही-खाता",
+    "accounts": "खाते",
+    "goals": "लक्ष्य",
+    "investments": "निवेश",
+    "family": "परिवार",
+    "reports": "रिपोर्ट",
+    "settings": "सेटिंग्स"
+  },
+  "topbar": {
+    "searchPlaceholder": "संपत्ति, लेन-देन या रिपोर्ट खोजें…",
+    "syncData": "डेटा सिंक करें",
+    "toggleSidebar": "साइडबार टॉगल करें",
+    "language": "भाषा"
+  },
+  "dashboard": {
+    "totalNetWorth": "कुल नेट वर्थ",
+    "monthlyIncome": "मासिक आय",
+    "monthlyExpenses": "मासिक खर्च",
+    "savingsRate": "बचत दर",
+    "cashFlowTrends": "नकदी प्रवाह रुझान",
+    "spendingBreakdown": "खर्च का विवरण",
+    "recentActivity": "हाल की गतिविधि",
+    "viewAllActivity": "सभी गतिविधि देखें"
+  },
+  "footer": {
+    "rights": "सर्वाधिकार सुरक्षित।",
+    "privacy": "गोपनीयता",
+    "terms": "शर्तें"
+  }
+}

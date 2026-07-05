@@ -6,8 +6,11 @@
  * Grid at the page level (sidebar column + topbar/content/footer rows, then
  * a 12-column grid inside the content area); flex only inside individual
  * regions. All spacing/borders use logical utilities (ps/pe, border-e,
- * text-start…), so setting dir="rtl" on <html> mirrors the whole layout,
- * sidebar included, with no extra code.
+ * text-start…), so the RTL locales (dir="rtl" from the [lang] layout)
+ * mirror the whole layout, sidebar included, with no extra code.
+ *
+ * All copy comes from the server-loaded dictionary via props — this
+ * component contains no user-facing string literals.
  *
  * Sidebar states:
  *  - ≥lg: full (17.5rem) or icon rail (4.5rem), toggled by the burger
@@ -15,21 +18,30 @@
  */
 
 import { useState } from "react";
-import { useTheme } from "../theme/ThemeProvider";
-import { ThemeSettingsPanel } from "../theme/ThemeSettingsPanel";
+import { useTheme } from "../../theme/ThemeProvider";
+import { ThemeSettingsPanel } from "../../theme/ThemeSettingsPanel";
+import { LocaleSwitcher } from "../../i18n/LocaleSwitcher";
+import type { Locale } from "../../i18n/config";
+import type { Dictionary } from "../../i18n/dictionaries";
 
-const NAV_ITEMS = [
-  "Dashboard",
-  "Ledger",
-  "Accounts",
-  "Goals",
-  "Investments",
-  "Family",
-  "Reports",
-  "Settings",
-];
+const NAV_KEYS = [
+  "dashboard",
+  "ledger",
+  "accounts",
+  "goals",
+  "investments",
+  "family",
+  "reports",
+  "settings",
+] as const;
 
-export default function DashboardPage() {
+export function DashboardShell({
+  dict,
+  lang,
+}: {
+  dict: Dictionary;
+  lang: Locale;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -79,12 +91,12 @@ export default function DashboardPage() {
         {/* Primary navigation — the only scrollable part of the sidebar;
             pb-24 keeps breathing room under the last item when scrolled */}
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 pb-24">
-          {NAV_ITEMS.map((item, i) => (
+          {NAV_KEYS.map((key, i) => (
             <a
-              key={item}
+              key={key}
               href="#"
               aria-current={i === 0 ? "page" : undefined}
-              title={collapsed ? item : undefined}
+              title={collapsed ? dict.nav[key] : undefined}
               className={`ripple state-layer flex items-center gap-3 rounded-lg py-3 text-sm ${
                 collapsed ? "justify-center px-0" : "px-4"
               } ${
@@ -95,7 +107,7 @@ export default function DashboardPage() {
             >
               {/* icon placeholder */}
               <span className="size-5 shrink-0 rounded bg-current opacity-40" />
-              {!collapsed && item}
+              {!collapsed && dict.nav[key]}
             </a>
           ))}
         </nav>
@@ -124,7 +136,7 @@ export default function DashboardPage() {
         {/* Burger: collapses to a rail on desktop, opens the drawer on mobile */}
         <button
           type="button"
-          aria-label="Toggle sidebar"
+          aria-label={dict.topbar.toggleSidebar}
           onClick={() => {
             if (window.matchMedia("(min-width: 64rem)").matches) {
               setCollapsed((c) => !c);
@@ -141,19 +153,20 @@ export default function DashboardPage() {
 
         {/* Search */}
         <div className="h-10 max-w-xl flex-1 rounded-full border border-border bg-background px-4 text-sm leading-10 text-muted">
-          Search assets, transactions, or reports…
+          {dict.topbar.searchPlaceholder}
         </div>
 
         {/* Actions: ms-auto pushes to inline-end in both LTR and RTL.
-            On small screens only the notification icon and the user avatar
-            stay visible; the rest reappear at lg. */}
+            On small screens only the language switcher, notification icon
+            and user avatar stay visible; the rest reappear at lg. */}
         <div className="ms-auto flex items-center gap-3">
           <button className="ripple state-layer focus-ring hidden h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground lg:block">
-            Sync Data
+            {dict.topbar.syncData}
           </button>
           {/* icon-button placeholders (privacy / members) — desktop only */}
           <span className="hidden size-9 rounded-full bg-foreground/10 lg:block" />
           <span className="hidden size-9 rounded-full bg-foreground/10 lg:block" />
+          <LocaleSwitcher current={lang} label={dict.topbar.language} />
           {/* notification icon — always visible */}
           <span className="size-9 rounded-full bg-foreground/10" />
           {/* user avatar — always visible */}
@@ -167,37 +180,45 @@ export default function DashboardPage() {
           {/* Net-worth hero band */}
           <section className="col-span-12 flex min-h-44 flex-col justify-center gap-2 rounded-2xl bg-primary p-8 text-primary-foreground">
             <div className="text-xs uppercase tracking-widest opacity-70">
-              Total Net Worth
+              {dict.dashboard.totalNetWorth}
             </div>
             <div className="h-12 w-72 max-w-full rounded bg-white/20" />
             <div className="h-5 w-48 max-w-full rounded bg-white/10" />
           </section>
 
           {/* Stat cards */}
-          {["Monthly Income", "Monthly Expenses", "Savings Rate"].map(
-            (label) => (
-              <section
-                key={label}
-                className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 md:col-span-4"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="size-10 rounded-lg bg-secondary/15" />
-                  <span className="text-sm font-medium">{label}</span>
-                </div>
-                <div className="mt-4 h-8 w-32 rounded bg-foreground/10" />
-              </section>
-            ),
-          )}
+          {(
+            [
+              dict.dashboard.monthlyIncome,
+              dict.dashboard.monthlyExpenses,
+              dict.dashboard.savingsRate,
+            ] as const
+          ).map((label) => (
+            <section
+              key={label}
+              className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 md:col-span-4"
+            >
+              <div className="flex items-center gap-3">
+                <span className="size-10 rounded-lg bg-secondary/15" />
+                <span className="text-sm font-medium">{label}</span>
+              </div>
+              <div className="mt-4 h-8 w-32 rounded bg-foreground/10" />
+            </section>
+          ))}
 
           {/* Cash-flow chart (2/3) */}
           <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 lg:col-span-8">
-            <h2 className="text-lg font-semibold">Cash Flow Trends</h2>
+            <h2 className="text-lg font-semibold">
+              {dict.dashboard.cashFlowTrends}
+            </h2>
             <div className="mt-6 h-72 rounded-xl bg-foreground/5" />
           </section>
 
           {/* Spending breakdown (1/3) */}
           <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 lg:col-span-4">
-            <h2 className="text-lg font-semibold">Spending Breakdown</h2>
+            <h2 className="text-lg font-semibold">
+              {dict.dashboard.spendingBreakdown}
+            </h2>
             <div className="mx-auto mt-6 size-48 rounded-full bg-foreground/5" />
             <div className="mt-6 flex flex-col gap-3">
               {[0, 1, 2, 3].map((i) => (
@@ -209,9 +230,11 @@ export default function DashboardPage() {
           {/* Activity / review strip */}
           <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Recent Activity</h2>
+              <h2 className="text-lg font-semibold">
+                {dict.dashboard.recentActivity}
+              </h2>
               <span className="text-sm font-medium text-primary">
-                View All Activity
+                {dict.dashboard.viewAllActivity}
               </span>
             </div>
             <div className="mt-6 h-24 rounded-xl bg-foreground/5" />
@@ -222,9 +245,11 @@ export default function DashboardPage() {
       {/* ───── Copyright bar: always visible under the main area ───── */}
       <footer className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-surface px-4 text-xs text-muted sm:px-8">
         <span>
-          © {new Date().getFullYear()} {brandName}. All rights reserved.
+          © {new Date().getFullYear()} {brandName}. {dict.footer.rights}
         </span>
-        <span className="hidden sm:inline">Privacy · Terms</span>
+        <span className="hidden sm:inline">
+          {dict.footer.privacy} · {dict.footer.terms}
+        </span>
       </footer>
 
       <ThemeSettingsPanel />

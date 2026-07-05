@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "ledger": "Ledger",
+    "accounts": "Accounts",
+    "goals": "Goals",
+    "investments": "Investments",
+    "family": "Family",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "topbar": {
+    "searchPlaceholder": "Search assets, transactions, or reports…",
+    "syncData": "Sync Data",
+    "toggleSidebar": "Toggle sidebar",
+    "language": "Language"
+  },
+  "dashboard": {
+    "totalNetWorth": "Total Net Worth",
+    "monthlyIncome": "Monthly Income",
+    "monthlyExpenses": "Monthly Expenses",
+    "savingsRate": "Savings Rate",
+    "cashFlowTrends": "Cash Flow Trends",
+    "spendingBreakdown": "Spending Breakdown",
+    "recentActivity": "Recent Activity",
+    "viewAllActivity": "View All Activity"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  }
+}

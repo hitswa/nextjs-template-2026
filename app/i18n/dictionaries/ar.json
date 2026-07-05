@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "ledger": "دفتر الحسابات",
+    "accounts": "الحسابات",
+    "goals": "الأهداف",
+    "investments": "الاستثمارات",
+    "family": "العائلة",
+    "reports": "التقارير",
+    "settings": "الإعدادات"
+  },
+  "topbar": {
+    "searchPlaceholder": "ابحث عن الأصول أو المعاملات أو التقارير…",
+    "syncData": "مزامنة البيانات",
+    "toggleSidebar": "تبديل الشريط الجانبي",
+    "language": "اللغة"
+  },
+  "dashboard": {
+    "totalNetWorth": "إجمالي صافي الثروة",
+    "monthlyIncome": "الدخل الشهري",
+    "monthlyExpenses": "المصروفات الشهرية",
+    "savingsRate": "معدل الادخار",
+    "cashFlowTrends": "اتجاهات التدفق النقدي",
+    "spendingBreakdown": "تفاصيل الإنفاق",
+    "recentActivity": "النشاط الأخير",
+    "viewAllActivity": "عرض كل النشاط"
+  },
+  "footer": {
+    "rights": "جميع الحقوق محفوظة.",
+    "privacy": "الخصوصية",
+    "terms": "الشروط"
+  }
+}
