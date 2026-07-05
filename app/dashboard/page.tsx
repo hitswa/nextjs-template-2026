@@ -1,0 +1,209 @@
+"use client";
+
+/*
+ * Dashboard shell — macro layout only.
+ *
+ * Grid at the page level (sidebar column + topbar/content/footer rows, then
+ * a 12-column grid inside the content area); flex only inside individual
+ * regions. All spacing/borders use logical utilities (ps/pe, border-e,
+ * text-start…), so setting dir="rtl" on <html> mirrors the whole layout,
+ * sidebar included, with no extra code.
+ *
+ * Sidebar states:
+ *  - ≥lg: full (17.5rem) or icon rail (4.5rem), toggled by the burger
+ *  - <lg: hidden; the burger opens it as an overlay drawer
+ */
+
+import { useState } from "react";
+
+const NAV_ITEMS = [
+  "Dashboard",
+  "Ledger",
+  "Accounts",
+  "Goals",
+  "Investments",
+  "Family",
+  "Reports",
+  "Settings",
+];
+
+export default function DashboardPage() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <div
+      className={`grid h-dvh w-full grid-cols-1 grid-rows-[auto_1fr_auto] overflow-hidden ${
+        collapsed ? "lg:grid-cols-[4.5rem_1fr]" : "lg:grid-cols-[17.5rem_1fr]"
+      }`}
+    >
+      {/* ───── Sidebar: spans all rows, sits at inline-start.
+             On <lg it becomes a fixed overlay drawer when mobileOpen. ───── */}
+      <aside
+        className={`row-span-3 min-h-0 flex-col bg-sidebar text-sidebar-foreground ${
+          mobileOpen ? "fixed inset-y-0 inset-s-0 z-50 flex w-70" : "hidden"
+        } lg:static lg:z-auto lg:flex lg:w-auto`}
+      >
+        {/* Branding area — pinned to the top */}
+        <div className={`shrink-0 py-8 ${collapsed ? "px-0 text-center" : "px-6"}`}>
+          <div className="text-2xl font-bold text-sidebar-active">
+            {collapsed ? "W" : "WealthOS"}
+          </div>
+          {!collapsed && (
+            <div className="mt-1 text-xs tracking-wide">
+              Family Wealth Management
+            </div>
+          )}
+        </div>
+
+        {/* Primary navigation — the only scrollable part of the sidebar;
+            pb-24 keeps breathing room under the last item when scrolled */}
+        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 pb-24">
+          {NAV_ITEMS.map((item, i) => (
+            <a
+              key={item}
+              href="#"
+              aria-current={i === 0 ? "page" : undefined}
+              title={collapsed ? item : undefined}
+              className={`flex items-center gap-3 rounded-lg py-3 text-sm ${
+                collapsed ? "justify-center px-0" : "px-4"
+              } ${
+                i === 0
+                  ? "border-s-2 border-secondary bg-white/10 font-semibold text-sidebar-active"
+                  : "hover:bg-white/5"
+              }`}
+            >
+              {/* icon placeholder */}
+              <span className="size-5 shrink-0 rounded bg-current opacity-40" />
+              {!collapsed && item}
+            </a>
+          ))}
+        </nav>
+
+        {/* Sidebar footer — pinned to the bottom */}
+        <div
+          className={`shrink-0 border-t border-white/10 py-4 ${
+            collapsed ? "px-3" : "px-6"
+          }`}
+        >
+          <div className="h-10 rounded-lg bg-white/5" />
+        </div>
+      </aside>
+
+      {/* Backdrop for the mobile drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      {/* ───── Top bar ───── */}
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-surface px-4 sm:px-8">
+        {/* Burger: collapses to a rail on desktop, opens the drawer on mobile */}
+        <button
+          type="button"
+          aria-label="Toggle sidebar"
+          onClick={() => {
+            if (window.matchMedia("(min-width: 64rem)").matches) {
+              setCollapsed((c) => !c);
+            } else {
+              setMobileOpen((o) => !o);
+            }
+          }}
+          className="flex size-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg hover:bg-foreground/5"
+        >
+          <span className="h-0.5 w-5 rounded bg-foreground" />
+          <span className="h-0.5 w-5 rounded bg-foreground" />
+          <span className="h-0.5 w-5 rounded bg-foreground" />
+        </button>
+
+        {/* Search */}
+        <div className="h-10 max-w-xl flex-1 rounded-full border border-border bg-background px-4 text-sm leading-10 text-muted">
+          Search assets, transactions, or reports…
+        </div>
+
+        {/* Actions: ms-auto pushes to inline-end in both LTR and RTL.
+            On small screens only the notification icon and the user avatar
+            stay visible; the rest reappear at lg. */}
+        <div className="ms-auto flex items-center gap-3">
+          <button className="hidden h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground lg:block">
+            Sync Data
+          </button>
+          {/* icon-button placeholders (privacy / members) — desktop only */}
+          <span className="hidden size-9 rounded-full bg-foreground/10 lg:block" />
+          <span className="hidden size-9 rounded-full bg-foreground/10 lg:block" />
+          {/* notification icon — always visible */}
+          <span className="size-9 rounded-full bg-foreground/10" />
+          {/* user avatar — always visible */}
+          <span className="size-10 rounded-full bg-foreground/20" />
+        </div>
+      </header>
+
+      {/* ───── Main content: 12-column grid ───── */}
+      <main className="min-h-0 overflow-y-auto p-4 sm:p-8">
+        <div className="grid grid-cols-12 gap-6">
+          {/* Net-worth hero band */}
+          <section className="col-span-12 flex min-h-44 flex-col justify-center gap-2 rounded-2xl bg-primary p-8 text-primary-foreground">
+            <div className="text-xs uppercase tracking-widest opacity-70">
+              Total Net Worth
+            </div>
+            <div className="h-12 w-72 max-w-full rounded bg-white/20" />
+            <div className="h-5 w-48 max-w-full rounded bg-white/10" />
+          </section>
+
+          {/* Stat cards */}
+          {["Monthly Income", "Monthly Expenses", "Savings Rate"].map(
+            (label) => (
+              <section
+                key={label}
+                className="col-span-12 rounded-2xl border border-border bg-surface p-6 md:col-span-4"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="size-10 rounded-lg bg-secondary/15" />
+                  <span className="text-sm font-medium">{label}</span>
+                </div>
+                <div className="mt-4 h-8 w-32 rounded bg-foreground/10" />
+              </section>
+            ),
+          )}
+
+          {/* Cash-flow chart (2/3) */}
+          <section className="col-span-12 rounded-2xl border border-border bg-surface p-6 lg:col-span-8">
+            <h2 className="text-lg font-semibold">Cash Flow Trends</h2>
+            <div className="mt-6 h-72 rounded-xl bg-foreground/5" />
+          </section>
+
+          {/* Spending breakdown (1/3) */}
+          <section className="col-span-12 rounded-2xl border border-border bg-surface p-6 lg:col-span-4">
+            <h2 className="text-lg font-semibold">Spending Breakdown</h2>
+            <div className="mx-auto mt-6 size-48 rounded-full bg-foreground/5" />
+            <div className="mt-6 flex flex-col gap-3">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-5 rounded bg-foreground/5" />
+              ))}
+            </div>
+          </section>
+
+          {/* Activity / review strip */}
+          <section className="col-span-12 rounded-2xl border border-border bg-surface p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Recent Activity</h2>
+              <span className="text-sm font-medium text-primary">
+                View All Activity
+              </span>
+            </div>
+            <div className="mt-6 h-24 rounded-xl bg-foreground/5" />
+          </section>
+        </div>
+      </main>
+
+      {/* ───── Copyright bar: always visible under the main area ───── */}
+      <footer className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-surface px-4 text-xs text-muted sm:px-8">
+        <span>© {new Date().getFullYear()} WealthOS. All rights reserved.</span>
+        <span className="hidden sm:inline">Privacy · Terms</span>
+      </footer>
+    </div>
+  );
+}

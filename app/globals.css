@@ -1,26 +1,89 @@
 @import "tailwindcss";
 
+/*
+  Design tokens (from the WealthOS theme sheet).
+  Semantic tokens flip between light/dark; brand tokens stay constant.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* brand */
+  --primary: #1f3864;
+  --primary-foreground: #ffffff;
+  --secondary: #1e9e6a;
+  --secondary-foreground: #ffffff;
+  --tertiary: #e9a23b;
+  --tertiary-foreground: #3a2a08;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* semantic — light */
+  --background: #f7f8fa;
+  --surface: #ffffff;
+  --foreground: #171717;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+
+  /* sidebar is navy in both themes */
+  --sidebar: #1f3864;
+  --sidebar-foreground: #dbe3f2;
+  --sidebar-active: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
+    --background: #0b111c;
+    --surface: #131c2b;
     --foreground: #ededed;
+    --muted: #93a0b4;
+    --border: #23304a;
+
+    --sidebar: #0f1b33;
+    --sidebar-foreground: #b9c5da;
   }
+}
+
+/* explicit overrides win over the media query, for a future theme toggle */
+:root[data-theme="light"] {
+  --background: #f7f8fa;
+  --surface: #ffffff;
+  --foreground: #171717;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --sidebar: #1f3864;
+  --sidebar-foreground: #dbe3f2;
+}
+
+:root[data-theme="dark"] {
+  --background: #0b111c;
+  --surface: #131c2b;
+  --foreground: #ededed;
+  --muted: #93a0b4;
+  --border: #23304a;
+  --sidebar: #0f1b33;
+  --sidebar-foreground: #b9c5da;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
