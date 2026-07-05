@@ -53,7 +53,7 @@ export default function DashboardPage() {
       {/* ───── Sidebar: spans all rows, sits at inline-start.
              On <lg it becomes a fixed overlay drawer when mobileOpen. ───── */}
       <aside
-        className={`row-span-3 min-h-0 flex-col bg-sidebar text-sidebar-foreground ${
+        className={`row-span-3 min-h-0 flex-col bg-sidebar backdrop-surface text-sidebar-foreground ${
           mobileOpen ? "fixed inset-y-0 inset-s-0 z-50 flex w-70" : "hidden"
         } lg:static lg:z-auto lg:flex lg:w-auto`}
       >
@@ -120,7 +120,7 @@ export default function DashboardPage() {
       )}
 
       {/* ───── Top bar ───── */}
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-surface px-4 sm:px-8">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-surface backdrop-surface px-4 sm:px-8">
         {/* Burger: collapses to a rail on desktop, opens the drawer on mobile */}
         <button
           type="button"
@@ -178,7 +178,7 @@ export default function DashboardPage() {
             (label) => (
               <section
                 key={label}
-                className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface p-6 md:col-span-4"
+                className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 md:col-span-4"
               >
                 <div className="flex items-center gap-3">
                   <span className="size-10 rounded-lg bg-secondary/15" />
@@ -190,13 +190,13 @@ export default function DashboardPage() {
           )}
 
           {/* Cash-flow chart (2/3) */}
-          <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface p-6 lg:col-span-8">
+          <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 lg:col-span-8">
             <h2 className="text-lg font-semibold">Cash Flow Trends</h2>
             <div className="mt-6 h-72 rounded-xl bg-foreground/5" />
           </section>
 
           {/* Spending breakdown (1/3) */}
-          <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface p-6 lg:col-span-4">
+          <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6 lg:col-span-4">
             <h2 className="text-lg font-semibold">Spending Breakdown</h2>
             <div className="mx-auto mt-6 size-48 rounded-full bg-foreground/5" />
             <div className="mt-6 flex flex-col gap-3">
@@ -207,7 +207,7 @@ export default function DashboardPage() {
           </section>
 
           {/* Activity / review strip */}
-          <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface p-6">
+          <section className="col-span-12 reveal reveal-border rounded-2xl border border-border bg-surface shadow-surface backdrop-surface p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Recent Activity</h2>
               <span className="text-sm font-medium text-primary">

@@ -127,11 +127,14 @@ export const THEME_STYLES: Record<
   glass: {
     label: "Glass",
     variants: {
+      /* Apple system palette: brighter tones in dark, per HIG */
       default: {
-        light: { primary: "#3b5bdb", secondary: "#12b886", tertiary: "#f08c00" },
+        light: { primary: "#007aff", secondary: "#34c759", tertiary: "#ff9500" },
+        dark: { primary: "#0a84ff", secondary: "#30d158", tertiary: "#ff9f0a" },
       },
       aurora: {
         light: { primary: "#7048e8", secondary: "#0ca678", tertiary: "#e64980" },
+        dark: { primary: "#9775fa", secondary: "#38d9a9", tertiary: "#f783ac" },
       },
     },
   },

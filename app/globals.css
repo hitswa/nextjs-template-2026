@@ -67,6 +67,10 @@
   --acrylic-bg: color-mix(in srgb, var(--surface) 92%, transparent);
   --acrylic-blur: 12px;
 
+  /* press ripple — 0 (off) unless a theme opts in (Material does);
+     the class can sit on any button without showing in other themes */
+  --ripple-opacity: 0;
+
   /* reveal highlight — transparent (off) unless a theme opts in */
   --reveal-color: transparent;
   --reveal-border-color: transparent;
@@ -74,6 +78,10 @@
   /* ambient canvas gradient (Fluent/Mica-style) — plain canvas unless
      a theme opts in */
   --background-gradient: none;
+
+  /* backdrop filter that cards/panels carry (see backdrop-surface) —
+     off by default; glass-led themes set blur/saturate here */
+  --surface-backdrop: none;
 }
 
 /* ── 2. Dark mode ──────────────────────────────────────────────── */
@@ -129,21 +137,7 @@
   --radius-factor: 1;
 }
 
-:root[data-theme-style="glass"] {
-  --radius-factor: 1.75;
-  --surface: rgba(255, 255, 255, 0.55);
-  --border: rgba(255, 255, 255, 0.35);
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme-style="glass"] {
-    --surface: rgba(19, 28, 43, 0.55);
-    --border: rgba(255, 255, 255, 0.12);
-  }
-}
-:root[data-theme-style="glass"][data-theme="dark"] {
-  --surface: rgba(19, 28, 43, 0.55);
-  --border: rgba(255, 255, 255, 0.12);
-}
+/* glass: fully defined in theme/styles/glass.css (loaded on demand) */
 
 /* ── 4. Density: scales every spacing utility (p-*, gap-*, h-*, …) ── */
 :root[data-density="tight"] {
@@ -189,9 +183,12 @@
   --motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot/bounce */
 }
 
-/* accessibility: the OS setting always wins over the theme choice */
+/* accessibility: the OS setting always wins over the theme choice.
+   :root[data-motion] matches the specificity (0,2,0) of the preset
+   selectors above; being later in the file, it wins the tie. */
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  :root[data-motion] {
     --motion-scale: 0;
   }
 }
@@ -321,9 +318,17 @@
 
   &:active::after {
     transform: translate(-50%, -50%) scale(0);
-    opacity: var(--state-press);
+    opacity: var(--ripple-opacity);
     transition: none;
   }
+}
+
+/* theme-decided backdrop blur for standing surfaces (cards, sidebar,
+   topbar). `none` by default so there's no compositing cost outside
+   transparency-led themes. */
+@utility backdrop-surface {
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  backdrop-filter: var(--surface-backdrop);
 }
 
 @utility acrylic {

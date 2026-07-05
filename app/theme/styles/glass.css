@@ -1,0 +1,142 @@
+/*
+ * Apple Glass theme — the macOS / visionOS "Liquid Glass" language.
+ *
+ * Loaded on demand by ThemeProvider when style === "glass".
+ * Brand colors come from the TS registry (Apple system palette:
+ * systemBlue/Green/Orange, brighter tones in dark).
+ *
+ * What makes glass read as glass:
+ *   1. translucent surfaces + heavy backdrop blur/saturation
+ *      (--surface + --surface-backdrop, worn via `backdrop-surface`)
+ *   2. a specular edge — bright 1px inner rim catching the light
+ *      (inset layers folded into --surface-shadow; no extra class)
+ *   3. a vivid canvas BEHIND the glass to refract
+ *      (--background-gradient, brand-tinted like Fluent's but stronger)
+ *   4. large continuous corners and soft floating shadows
+ *
+ * Guard rule (see material.css): a token controlled by a user setting
+ * may only be set behind :not([data-<setting>]).
+ */
+
+/* ── Shape: generous Apple corners; factor 1.75 lands cards at 28px ── */
+:root[data-theme-style="glass"]:not([data-radius]) {
+  --radius-factor: 1.75;
+}
+
+/* ── Motion: Apple's decelerating sheet curve — brisk start, long
+   settle. Playful keeps its own overshoot. ── */
+:root[data-theme-style="glass"]:not([data-motion="playful"]) {
+  --motion-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ── Light scheme ── */
+:root[data-theme-style="glass"] {
+  --background: #e9ecf4;
+  --surface: rgb(255 255 255 / 0.5);
+  --foreground: #1c1e26;
+  --muted: #555a6b;
+  --border: rgb(255 255 255 / 0.45);
+
+  /* nav pane: thinner glass than cards */
+  --sidebar: rgb(255 255 255 / 0.38);
+  --sidebar-foreground: #3a3f52;
+  --sidebar-active: #14161f;
+
+  /* the glass material: worn by cards/sidebar/topbar via backdrop-surface */
+  --surface-backdrop: blur(24px) saturate(170%);
+
+  /* specular edge (inset rim) + soft floating shadow, in one token so
+     the existing shadow-surface class renders all of it */
+  --surface-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    0 8px 32px rgb(20 25 45 / 0.12),
+    0 2px 8px rgb(20 25 45 / 0.06);
+
+  /* free-standing elevation ramp keeps the same soft character */
+  --elevation-1: 0 2px 8px rgb(20 25 45 / 0.1), 0 1px 2px rgb(20 25 45 / 0.06);
+  --elevation-2: 0 8px 24px rgb(20 25 45 / 0.14), 0 2px 6px rgb(20 25 45 / 0.08);
+  --elevation-3: 0 16px 48px rgb(20 25 45 / 0.18), 0 4px 12px rgb(20 25 45 / 0.1);
+
+  /* overlays: heavier, more luminous glass */
+  --acrylic-bg: rgb(255 255 255 / 0.55);
+  --acrylic-blur: 32px;
+
+  --state-hover: 0.06;
+  --state-focus: 0.09;
+  --state-press: 0.1;
+
+  /* vivid canvas the glass refracts — brand-tinted, mode-adaptive */
+  --background-gradient:
+    radial-gradient(
+      60rem circle at 20% 0%,
+      color-mix(in srgb, var(--primary) 32%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem circle at 95% 25%,
+      color-mix(in srgb, var(--tertiary) 26%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      55rem circle at 45% 110%,
+      color-mix(in srgb, var(--secondary) 24%, transparent),
+      transparent 62%
+    );
+}
+
+/* ── Dark scheme (OS preference, unless user forced light) ── */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-style="glass"]:not([data-theme="light"]) {
+    --background: #0d0f16;
+    --surface: rgb(28 32 46 / 0.5);
+    --foreground: #f2f3f7;
+    --muted: #a8adc0;
+    --border: rgb(255 255 255 / 0.14);
+
+    --sidebar: rgb(18 20 30 / 0.5);
+    --sidebar-foreground: #b6bccf;
+    --sidebar-active: #ffffff;
+
+    --surface-backdrop: blur(28px) saturate(160%);
+
+    --surface-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 8px 32px rgb(0 0 0 / 0.4),
+      0 2px 8px rgb(0 0 0 / 0.3);
+
+    --elevation-1: 0 2px 8px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
+    --elevation-2: 0 8px 24px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+    --elevation-3: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
+
+    --acrylic-bg: rgb(22 25 36 / 0.55);
+  }
+}
+
+/* ── Dark scheme (user forced dark) ── */
+:root[data-theme-style="glass"][data-theme="dark"] {
+  --background: #0d0f16;
+  --surface: rgb(28 32 46 / 0.5);
+  --foreground: #f2f3f7;
+  --muted: #a8adc0;
+  --border: rgb(255 255 255 / 0.14);
+
+  --sidebar: rgb(18 20 30 / 0.5);
+  --sidebar-foreground: #b6bccf;
+  --sidebar-active: #ffffff;
+
+  --surface-backdrop: blur(28px) saturate(160%);
+
+  --surface-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 8px 32px rgb(0 0 0 / 0.4),
+    0 2px 8px rgb(0 0 0 / 0.3);
+
+  --elevation-1: 0 2px 8px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
+  --elevation-2: 0 8px 24px rgb(0 0 0 / 0.4), 0 2px 6px rgb(0 0 0 / 0.3);
+  --elevation-3: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
+
+  --acrylic-bg: rgb(22 25 36 / 0.55);
+}

@@ -36,6 +36,7 @@ import {
 const STYLE_SHEETS: Partial<Record<ThemeStyle, () => Promise<unknown>>> = {
   material: () => import("./styles/material.css"),
   fluent: () => import("./styles/fluent.css"),
+  glass: () => import("./styles/glass.css"),
 };
 
 interface ThemeContextValue {
@@ -83,7 +84,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (isThemeSettings(parsed)) setSettings(parsed);
+        // merge over defaults: settings saved before a field existed
+        // (e.g. `motion`) would otherwise stamp data-motion="undefined"
+        // and silently break that subsystem
+        if (isThemeSettings(parsed)) {
+          setSettings({ ...DEFAULT_SETTINGS, ...parsed });
+        }
       }
     } catch {
       // corrupt storage — fall back to defaults

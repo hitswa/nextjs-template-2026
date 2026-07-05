@@ -49,6 +49,10 @@
   --state-focus: 0.1;
   --state-press: 0.1;
 
+  /* the press ripple is Material's signature — only this theme turns
+     it on (inherited by the dark blocks below) */
+  --ripple-opacity: 0.12;
+
   /* M3 elevated cards: level-1 shadow (applies in dark too — the dark
      blocks below only override colors) */
   --surface-shadow: var(--elevation-1);
