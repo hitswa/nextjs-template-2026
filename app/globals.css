@@ -71,6 +71,10 @@
      the class can sit on any button without showing in other themes */
   --ripple-opacity: 0;
 
+  /* focus ring for keyboard navigation — follows the brand color;
+     themes can restyle it (Bootstrap uses its canonical 25% halo) */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+
   /* reveal highlight — transparent (off) unless a theme opts in */
   --reveal-color: transparent;
   --reveal-border-color: transparent;
@@ -125,9 +129,7 @@
    (radius feel, surfaces, …). Component-level recipes (shadows,
    blur, borders) will also hang off these attributes. */
 
-:root[data-theme-style="bootstrap"] {
-  --radius-factor: 0.75; /* Bootstrap's tighter corners */
-}
+/* bootstrap: fully defined in theme/styles/bootstrap.css (loaded on demand) */
 
 /* material: fully defined in theme/styles/material.css (loaded on demand) */
 
@@ -320,6 +322,15 @@
     transform: translate(-50%, -50%) scale(0);
     opacity: var(--ripple-opacity);
     transition: none;
+  }
+}
+
+/* keyboard-focus halo (Bootstrap-style ring, brand-tinted by default).
+   Replaces the default outline with the theme's --focus-ring shadow. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 

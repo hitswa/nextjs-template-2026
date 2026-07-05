@@ -1,0 +1,101 @@
+/*
+ * Bootstrap theme — token values from Bootstrap 5.3.
+ * https://getbootstrap.com/docs/5.3/customize/css-variables/
+ *
+ * Loaded on demand by ThemeProvider when style === "bootstrap".
+ * Brand colors come from the TS registry ($blue-500 #0d6efd etc.;
+ * Bootstrap keeps the same brand values in dark mode).
+ *
+ * Bootstrap's character: flat and opaque. Cards are border-defined
+ * (no resting shadow), corners are compact, motion is quick
+ * ease-in-out, and the signature interaction is the focus ring.
+ *
+ * Contract mapping (Bootstrap var → app token):
+ *   --bs-secondary-bg (canvas) → --background
+ *   --bs-body-bg (cards)       → --surface
+ *   --bs-body-color            → --foreground
+ *   --bs-secondary-color       → --muted
+ *   --bs-border-color          → --border
+ *
+ * Guard rule (see material.css): a token controlled by a user setting
+ * may only be set behind :not([data-<setting>]).
+ */
+
+/* ── Shape: --bs-border-radius is .375rem on controls, .5rem on cards;
+   factor 0.625 lands rounded-lg at 5px and cards (2xl) at 10px ── */
+:root[data-theme-style="bootstrap"]:not([data-radius]) {
+  --radius-factor: 0.625;
+}
+
+/* ── Motion: Bootstrap's ubiquitous $transition-base ease-in-out ── */
+:root[data-theme-style="bootstrap"]:not([data-motion="playful"]) {
+  --motion-ease: ease-in-out;
+}
+
+/* ── Light scheme ── */
+:root[data-theme-style="bootstrap"] {
+  --background: #f8f9fa; /* $gray-100 */
+  --surface: #ffffff;
+  --foreground: #212529; /* $body-color */
+  --muted: #6c757d; /* $secondary */
+  --border: #dee2e6; /* $border-color */
+
+  /* classic Bootstrap dark navbar, in both schemes */
+  --sidebar: #212529;
+  --sidebar-foreground: #adb5bd; /* rgba(255,255,255,.55) equivalent */
+  --sidebar-active: #ffffff;
+
+  /* $box-shadow-sm / $box-shadow / $box-shadow-lg */
+  --elevation-1: 0 0.125rem 0.25rem rgb(0 0 0 / 0.075);
+  --elevation-2: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
+  --elevation-3: 0 1rem 3rem rgb(0 0 0 / 0.175);
+
+  /* cards are flat, border-defined — no resting shadow */
+  --surface-shadow: 0 0 #0000;
+
+  /* hover feedback is subtle; Bootstrap restyles rather than overlays */
+  --state-hover: 0.06;
+  --state-focus: 0.1;
+  --state-press: 0.1;
+
+  /* signature focus ring: 0.25rem halo at 25% of the brand color
+     ($focus-ring-opacity), consumed by the focus-ring utility */
+  --focus-ring: 0 0 0 0.25rem
+    color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+/* ── Dark scheme (OS preference, unless user forced light) ── */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-style="bootstrap"]:not([data-theme="light"]) {
+    --background: #1a1d20;
+    --surface: #212529; /* --bs-body-bg dark */
+    --foreground: #dee2e6; /* --bs-body-color dark */
+    --muted: #adb5bd;
+    --border: #495057; /* --bs-border-color dark */
+
+    --sidebar: #16191c;
+    --sidebar-foreground: #adb5bd;
+    --sidebar-active: #ffffff;
+
+    --elevation-1: 0 0.125rem 0.25rem rgb(0 0 0 / 0.25);
+    --elevation-2: 0 0.5rem 1rem rgb(0 0 0 / 0.4);
+    --elevation-3: 0 1rem 3rem rgb(0 0 0 / 0.5);
+  }
+}
+
+/* ── Dark scheme (user forced dark) ── */
+:root[data-theme-style="bootstrap"][data-theme="dark"] {
+  --background: #1a1d20;
+  --surface: #212529;
+  --foreground: #dee2e6;
+  --muted: #adb5bd;
+  --border: #495057;
+
+  --sidebar: #16191c;
+  --sidebar-foreground: #adb5bd;
+  --sidebar-active: #ffffff;
+
+  --elevation-1: 0 0.125rem 0.25rem rgb(0 0 0 / 0.25);
+  --elevation-2: 0 0.5rem 1rem rgb(0 0 0 / 0.4);
+  --elevation-3: 0 1rem 3rem rgb(0 0 0 / 0.5);
+}

@@ -132,7 +132,7 @@ export default function DashboardPage() {
               setMobileOpen((o) => !o);
             }
           }}
-          className="flex size-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg hover:bg-foreground/5"
+          className="focus-ring flex size-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg hover:bg-foreground/5"
         >
           <span className="h-0.5 w-5 rounded bg-foreground" />
           <span className="h-0.5 w-5 rounded bg-foreground" />
@@ -148,7 +148,7 @@ export default function DashboardPage() {
             On small screens only the notification icon and the user avatar
             stay visible; the rest reappear at lg. */}
         <div className="ms-auto flex items-center gap-3">
-          <button className="ripple state-layer hidden h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground lg:block">
+          <button className="ripple state-layer focus-ring hidden h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground lg:block">
             Sync Data
           </button>
           {/* icon-button placeholders (privacy / members) — desktop only */}
