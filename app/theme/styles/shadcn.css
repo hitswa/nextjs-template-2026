@@ -1,0 +1,108 @@
+/*
+ * shadcn theme — token values from shadcn/ui (zinc, new-york style).
+ * https://ui.shadcn.com/themes
+ *
+ * Loaded on demand by ThemeProvider when style === "shadcn".
+ * Brand colors come from the TS registry (near-black zinc-900 primary
+ * in light, near-white in dark — shadcn's inverted-neutral signature).
+ *
+ * shadcn's character: restraint. Opaque surfaces, hairline zinc
+ * borders, barely-there shadows, quick ease-out micro-motion, and a
+ * quiet gray focus ring. Most opt-in effects stay off: no ripple, no
+ * reveal, no acrylic, no canvas gradient.
+ *
+ * Contract mapping (shadcn var → app token):
+ *   muted (dashboard canvas)  → --background
+ *   card                      → --surface
+ *   foreground                → --foreground
+ *   muted-foreground          → --muted
+ *   border                    → --border
+ *   sidebar                   → --sidebar
+ *
+ * Guard rule (see material.css): a token controlled by a user setting
+ * may only be set behind :not([data-<setting>]).
+ */
+
+/* ── Shape: --radius: 0.625rem; cards rounded-xl; factor 0.75 lands
+   cards (2xl) at 12px and controls (md/lg) at 4.5–6px ── */
+:root[data-theme-style="shadcn"]:not([data-radius]) {
+  --radius-factor: 0.75;
+}
+
+/* ── Motion: quick ease-out micro-transitions (tailwindcss-animate) ── */
+:root[data-theme-style="shadcn"]:not([data-motion="playful"]) {
+  --motion-ease: cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* ── Light scheme ── */
+:root[data-theme-style="shadcn"] {
+  --background: #f7f7f8; /* muted/40 canvas typical of shadcn dashboards */
+  --surface: #ffffff; /* card */
+  --foreground: #09090b; /* zinc-950 */
+  --muted: #71717a; /* zinc-500, muted-foreground */
+  --border: #e4e4e7; /* zinc-200 */
+
+  /* shadcn sidebar component: light neutral pane, not a colored rail */
+  --sidebar: #fafafa;
+  --sidebar-foreground: #3f3f46; /* zinc-700 */
+  --sidebar-active: #09090b;
+
+  /* Tailwind's shadow-sm / shadow-md / shadow-lg — shadcn rarely goes
+     past sm at rest */
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --elevation-2:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --elevation-3:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* cards wear shadow-sm */
+  --surface-shadow: var(--elevation-1);
+
+  /* hover feedback ≈ bg-accent (zinc-100): quiet */
+  --state-hover: 0.04;
+  --state-focus: 0.08;
+  --state-press: 0.08;
+
+  /* focus ring: ring-ring — muted gray, tighter than Bootstrap's halo */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+/* ── Dark scheme (OS preference, unless user forced light) ── */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-style="shadcn"]:not([data-theme="light"]) {
+    --background: #09090b; /* zinc-950 */
+    --surface: #101012;
+    --foreground: #fafafa;
+    --muted: #a1a1aa; /* zinc-400 */
+    --border: #27272a; /* zinc-800 */
+
+    --sidebar: #18181b; /* zinc-900 */
+    --sidebar-foreground: #a1a1aa;
+    --sidebar-active: #fafafa;
+
+    --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --elevation-2:
+      0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.35);
+    --elevation-3:
+      0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* ── Dark scheme (user forced dark) ── */
+:root[data-theme-style="shadcn"][data-theme="dark"] {
+  --background: #09090b;
+  --surface: #101012;
+  --foreground: #fafafa;
+  --muted: #a1a1aa;
+  --border: #27272a;
+
+  --sidebar: #18181b;
+  --sidebar-foreground: #a1a1aa;
+  --sidebar-active: #fafafa;
+
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --elevation-2:
+    0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.35);
+  --elevation-3:
+    0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+}

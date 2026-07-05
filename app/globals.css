@@ -135,9 +135,7 @@
 
 /* fluent: fully defined in theme/styles/fluent.css (loaded on demand) */
 
-:root[data-theme-style="shadcn"] {
-  --radius-factor: 1;
-}
+/* shadcn: fully defined in theme/styles/shadcn.css (loaded on demand) */
 
 /* glass: fully defined in theme/styles/glass.css (loaded on demand) */
 

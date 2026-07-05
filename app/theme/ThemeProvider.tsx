@@ -38,6 +38,7 @@ const STYLE_SHEETS: Partial<Record<ThemeStyle, () => Promise<unknown>>> = {
   fluent: () => import("./styles/fluent.css"),
   glass: () => import("./styles/glass.css"),
   bootstrap: () => import("./styles/bootstrap.css"),
+  shadcn: () => import("./styles/shadcn.css"),
 };
 
 interface ThemeContextValue {
