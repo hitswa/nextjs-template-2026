@@ -97,7 +97,7 @@
     { "code": "vi", "label": "Vietnamese", "name": "Tiếng Việt", "direction": "ltr" },
     { "code": "cy", "label": "Welsh", "name": "Cymraeg", "direction": "ltr" },
     { "code": "xh", "label": "Xhosa", "name": "isiXhosa", "direction": "ltr" },
-    { "code": "yi", "label": "Yiddish", "name": "ייִדיש", "direction": "rtl" },
+    { "code": "yi", "label": "Yiddish", "name": "ייִדיש", "direction": "rtlo" },
     { "code": "yo", "label": "Yoruba", "name": "Yorùbá", "direction": "ltr" },
     { "code": "zu", "label": "Zulu", "name": "isiZulu", "direction": "ltr"  }
 ]

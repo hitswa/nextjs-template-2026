@@ -1,0 +1,212 @@
+"use client";
+
+/*
+ * Date/time settings drawer — a floating "🌐 Date & time" button (above
+ * the theme button) opening a panel with: time format, date style,
+ * calendar system, numbering system, and time zone. A live preview
+ * shows the current instant formatted with the active preferences and
+ * converted into a few reference zones.
+ */
+
+import { useState } from "react";
+import { useDateTime } from "./DateTimeProvider";
+import { useNow } from "./useNow";
+import {
+  availableTimeZones,
+  CALENDARS,
+  DATE_STYLES,
+  NUMBERING_SYSTEMS,
+  TIME_FORMATS,
+} from "./datetime-config";
+
+const CONVERSION_ZONES = ["UTC", "America/New_York", "Asia/Dubai"];
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-b border-border pb-4">
+      <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Chips<T extends string>({
+  options,
+  value,
+  onPick,
+}: {
+  options: readonly T[];
+  value: T;
+  onPick: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          type="button"
+          onClick={() => onPick(opt)}
+          className={`rounded-md border px-2.5 py-1 text-xs capitalize transition ${
+            value === opt
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-surface hover:bg-foreground/5"
+          }`}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* Live clock — mounted only while the drawer is open, so the 1s tick
+   doesn't run in the background. */
+function LivePreview() {
+  const {
+    resolvedTimeZone,
+    formatDate,
+    formatTime,
+    formatInZone,
+    formatRelative,
+  } = useDateTime();
+  const now = useNow(1000);
+  if (!now) return null;
+
+  return (
+    <div className="rounded-xl border border-border bg-background p-4 text-sm">
+      <div className="font-medium">{formatDate(now)}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums">
+        {formatTime(now)}
+      </div>
+      <div className="mt-1 text-xs text-muted">
+        {resolvedTimeZone} ·{" "}
+        {formatRelative(new Date(now.getTime() - 3 * 3600_000), now)}
+      </div>
+      <div className="mt-3 flex flex-col gap-1 border-t border-border pt-2 text-xs text-muted">
+        {CONVERSION_ZONES.filter((z) => z !== resolvedTimeZone).map((zone) => (
+          <div key={zone} className="flex justify-between gap-2">
+            <span>{zone}</span>
+            <span className="tabular-nums">{formatInZone(now, zone)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DateTimeSettingsPanel() {
+  const [open, setOpen] = useState(false);
+  const { prefs, update, reset } = useDateTime();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="focus-ring fixed bottom-24 inset-e-6 z-50 rounded-full bg-surface px-4 py-3 text-sm font-medium text-foreground shadow-lg border border-border transition hover:bg-foreground/5"
+      >
+        🌐 Date &amp; time
+      </button>
+
+      {open && (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-black/40"
+            onClick={() => setOpen(false)}
+            aria-hidden
+          />
+          <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold">Date &amp; time</h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-md px-2 py-1 text-sm hover:bg-foreground/5"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Live preview with the active preferences */}
+            <LivePreview />
+
+            <Section title="Time format">
+              <Chips
+                options={TIME_FORMATS}
+                value={prefs.timeFormat}
+                onPick={(timeFormat) => update({ timeFormat })}
+              />
+            </Section>
+
+            <Section title="Date style">
+              <Chips
+                options={DATE_STYLES}
+                value={prefs.dateStyle}
+                onPick={(dateStyle) => update({ dateStyle })}
+              />
+            </Section>
+
+            <Section title="Calendar system">
+              <select
+                value={prefs.calendar}
+                onChange={(e) => update({ calendar: e.target.value })}
+                className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
+              >
+                {CALENDARS.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Section>
+
+            <Section title="Numbering system">
+              <select
+                value={prefs.numberingSystem}
+                onChange={(e) => update({ numberingSystem: e.target.value })}
+                className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
+              >
+                {NUMBERING_SYSTEMS.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Section>
+
+            <Section title="Time zone">
+              <select
+                value={prefs.timeZone}
+                onChange={(e) => update({ timeZone: e.target.value })}
+                className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
+              >
+                <option value="auto">Auto (system)</option>
+                {availableTimeZones().map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone}
+                  </option>
+                ))}
+              </select>
+            </Section>
+
+            <button
+              type="button"
+              onClick={reset}
+              className="self-start text-xs text-primary hover:underline"
+            >
+              Reset to defaults
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  );
+}

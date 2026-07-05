@@ -6,6 +6,7 @@ import { ThemeProvider } from "../theme/ThemeProvider";
 import { ThemeInitScript } from "../theme/ThemeInitScript";
 import { dirFor, hasLocale } from "../i18n/config";
 import { translatedLocales } from "../i18n/dictionaries";
+import { DateTimeProvider } from "../i18n/DateTimeProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,7 +48,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeInitScript />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <DateTimeProvider locale={lang}>{children}</DateTimeProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

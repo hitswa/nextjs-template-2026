@@ -21,6 +21,9 @@ import { useState } from "react";
 import { useTheme } from "../../theme/ThemeProvider";
 import { ThemeSettingsPanel } from "../../theme/ThemeSettingsPanel";
 import { LocaleSwitcher } from "../../i18n/LocaleSwitcher";
+import { useDateTime } from "../../i18n/DateTimeProvider";
+import { DateTimeSettingsPanel } from "../../i18n/DateTimeSettingsPanel";
+import { useNow } from "../../i18n/useNow";
 import type { Locale } from "../../i18n/config";
 import type { Dictionary } from "../../i18n/dictionaries";
 
@@ -47,6 +50,11 @@ export function DashboardShell({
 
   const { settings, resolvedMode } = useTheme();
   const { brandName, tagline, logos } = settings.whitelabel;
+
+  // localized footer clock — null until mounted, so the server-rendered
+  // HTML never contains an instant that could mismatch on hydration
+  const { formatDateTime } = useDateTime();
+  const now = useNow(60_000);
   const logo =
     resolvedMode === "dark"
       ? collapsed
@@ -247,12 +255,18 @@ export function DashboardShell({
         <span>
           © {new Date().getFullYear()} {brandName}. {dict.footer.rights}
         </span>
+        {now && (
+          <span className="hidden tabular-nums text-muted md:inline">
+            {formatDateTime(now)}
+          </span>
+        )}
         <span className="hidden sm:inline">
           {dict.footer.privacy} · {dict.footer.terms}
         </span>
       </footer>
 
       <ThemeSettingsPanel />
+      <DateTimeSettingsPanel />
     </div>
   );
 }
