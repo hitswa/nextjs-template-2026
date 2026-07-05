@@ -85,12 +85,12 @@ export default function DashboardPage() {
               href="#"
               aria-current={i === 0 ? "page" : undefined}
               title={collapsed ? item : undefined}
-              className={`flex items-center gap-3 rounded-lg py-3 text-sm ${
+              className={`ripple state-layer flex items-center gap-3 rounded-lg py-3 text-sm ${
                 collapsed ? "justify-center px-0" : "px-4"
               } ${
                 i === 0
                   ? "border-s-2 border-secondary bg-white/10 font-semibold text-sidebar-active"
-                  : "hover:bg-white/5"
+                  : ""
               }`}
             >
               {/* icon placeholder */}
@@ -148,7 +148,7 @@ export default function DashboardPage() {
             On small screens only the notification icon and the user avatar
             stay visible; the rest reappear at lg. */}
         <div className="ms-auto flex items-center gap-3">
-          <button className="hidden h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground lg:block">
+          <button className="ripple state-layer hidden h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground lg:block">
             Sync Data
           </button>
           {/* icon-button placeholders (privacy / members) — desktop only */}
@@ -178,7 +178,7 @@ export default function DashboardPage() {
             (label) => (
               <section
                 key={label}
-                className="col-span-12 rounded-2xl border border-border bg-surface p-6 md:col-span-4"
+                className="col-span-12 rounded-2xl border border-border bg-surface shadow-surface p-6 md:col-span-4"
               >
                 <div className="flex items-center gap-3">
                   <span className="size-10 rounded-lg bg-secondary/15" />
@@ -190,13 +190,13 @@ export default function DashboardPage() {
           )}
 
           {/* Cash-flow chart (2/3) */}
-          <section className="col-span-12 rounded-2xl border border-border bg-surface p-6 lg:col-span-8">
+          <section className="col-span-12 rounded-2xl border border-border bg-surface shadow-surface p-6 lg:col-span-8">
             <h2 className="text-lg font-semibold">Cash Flow Trends</h2>
             <div className="mt-6 h-72 rounded-xl bg-foreground/5" />
           </section>
 
           {/* Spending breakdown (1/3) */}
-          <section className="col-span-12 rounded-2xl border border-border bg-surface p-6 lg:col-span-4">
+          <section className="col-span-12 rounded-2xl border border-border bg-surface shadow-surface p-6 lg:col-span-4">
             <h2 className="text-lg font-semibold">Spending Breakdown</h2>
             <div className="mx-auto mt-6 size-48 rounded-full bg-foreground/5" />
             <div className="mt-6 flex flex-col gap-3">
@@ -207,7 +207,7 @@ export default function DashboardPage() {
           </section>
 
           {/* Activity / review strip */}
-          <section className="col-span-12 rounded-2xl border border-border bg-surface p-6">
+          <section className="col-span-12 rounded-2xl border border-border bg-surface shadow-surface p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Recent Activity</h2>
               <span className="text-sm font-medium text-primary">

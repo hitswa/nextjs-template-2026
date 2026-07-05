@@ -47,6 +47,19 @@
   /* motion */
   --motion-scale: 1; /* multiplier for transition/animation durations */
   --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* interaction effects — subtle defaults; theme styles override
+     (material.css sets the M3 state-layer opacities & elevations) */
+  --state-hover: 0.06;
+  --state-focus: 0.08;
+  --state-press: 0.1;
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
+  --elevation-2: 0 2px 4px rgb(0 0 0 / 0.08), 0 3px 6px 1px rgb(0 0 0 / 0.07);
+  --elevation-3: 0 4px 8px rgb(0 0 0 / 0.1), 0 6px 12px 2px rgb(0 0 0 / 0.08);
+
+  /* shadow that cards/surfaces carry — flat by default; elevation-based
+     themes (Material) override it */
+  --surface-shadow: 0 0 #0000;
 }
 
 /* ── 2. Dark mode ──────────────────────────────────────────────── */
@@ -94,9 +107,7 @@
   --radius-factor: 0.75; /* Bootstrap's tighter corners */
 }
 
-:root[data-theme-style="material"] {
-  --radius-factor: 1.5; /* Material 3 favours rounder shapes */
-}
+/* material: fully defined in theme/styles/material.css (loaded on demand) */
 
 :root[data-theme-style="fluent"] {
   --radius-factor: 0.5; /* Fluent's subtle 2–4px corners */
@@ -248,8 +259,82 @@
     }
   }
 
+  /* elevation shadows → shadow-elevation-1/2/3 utilities */
+  --shadow-elevation-1: var(--elevation-1);
+  --shadow-elevation-2: var(--elevation-2);
+  --shadow-elevation-3: var(--elevation-3);
+
+  /* theme-decided card shadow → shadow-surface utility */
+  --shadow-surface: var(--surface-shadow);
+
+  /* M3 easing set → ease-standard / ease-emphasized-* utilities */
+  --ease-standard: var(--motion-ease);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/*
+  ── Interaction-effect utilities (Material-style, theme-aware) ──
+  `ripple`      — press ripple: a circle appears at the pointer position
+                  (ThemeProvider tracks --ripple-x/y), then expands and
+                  fades on release. Pure CSS otherwise; center fallback.
+  `state-layer` — M3 hover/focus overlay in currentColor at the theme's
+                  state opacities.
+  Both scale with the motion preset and vanish under reduced motion.
+*/
+@utility ripple {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: var(--ripple-y, 50%);
+    left: var(--ripple-x, 50%);
+    width: max(200%, 8rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform calc(450ms * var(--motion-scale)) var(--motion-ease),
+      opacity calc(600ms * var(--motion-scale)) var(--motion-ease);
+  }
+
+  &:active::after {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: var(--state-press);
+    transition: none;
+  }
+}
+
+@utility state-layer {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity calc(150ms * var(--motion-scale)) var(--motion-ease);
+  }
+
+  &:hover::before {
+    opacity: var(--state-hover);
+  }
+
+  &:focus-visible::before {
+    opacity: var(--state-focus);
+  }
 }
 
 body {

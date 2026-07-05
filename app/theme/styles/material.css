@@ -1,0 +1,89 @@
+/*
+ * Material Design 3 theme — token values from the M3 baseline scheme.
+ * https://m3.material.io/styles/color/static/baseline
+ *
+ * Loaded on demand by ThemeProvider when style === "material".
+ * Only overrides the app's token contract; brand colors (primary/…)
+ * come from the TS registry as inline vars, mode-aware (M3 dark uses
+ * the 80-tone palette, e.g. primary #D0BCFF).
+ *
+ * Contract mapping (M3 role → app token):
+ *   surface                → --background
+ *   surface-container-low  → --surface           (cards)
+ *   surface-container      → --sidebar           (nav drawer)
+ *   on-surface             → --foreground
+ *   on-surface-variant     → --muted / --sidebar-foreground
+ *   outline-variant        → --border
+ */
+
+/* ── Shape ──
+   M3 shape scale: medium components ≈ 12dp; our radius utilities are
+   base × factor, so 1.5 lands cards (2xl: 1rem) at 24dp.
+   Guarded with :not([data-radius]): this file loads AFTER globals.css,
+   so an unguarded rule would out-cascade the user's explicit radius
+   choice (:root[data-radius=…]) at equal specificity. Radius = "auto"
+   removes the attribute, which is when this default should apply. */
+:root[data-theme-style="material"]:not([data-radius]) {
+  --radius-factor: 1.5;
+}
+
+/* ── Light scheme ── */
+:root[data-theme-style="material"] {
+  --background: #fef7ff;
+  --surface: #f7f2fa;
+  --foreground: #1d1b20;
+  --muted: #49454f;
+  --border: #cac4d0;
+
+  --sidebar: #f3edf7;
+  --sidebar-foreground: #49454f;
+  --sidebar-active: #1d1b20;
+
+  /* M3 elevation levels (dp 1–3) — for component recipes */
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --elevation-3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+
+  /* M3 state-layer opacities (hover/focus/press) */
+  --state-hover: 0.08;
+  --state-focus: 0.1;
+  --state-press: 0.1;
+
+  /* M3 elevated cards: level-1 shadow (applies in dark too — the dark
+     blocks below only override colors) */
+  --surface-shadow: var(--elevation-1);
+}
+
+/* M3 standard easing — same guard idea: don't override the one motion
+   preset (playful) that specifies its own distinctive curve */
+:root[data-theme-style="material"]:not([data-motion="playful"]) {
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ── Dark scheme (OS preference, unless user forced light) ── */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-style="material"]:not([data-theme="light"]) {
+    --background: #141218;
+    --surface: #1d1b20;
+    --foreground: #e6e0e9;
+    --muted: #cac4d0;
+    --border: #49454f;
+
+    --sidebar: #211f26;
+    --sidebar-foreground: #cac4d0;
+    --sidebar-active: #e6e0e9;
+  }
+}
+
+/* ── Dark scheme (user forced dark) ── */
+:root[data-theme-style="material"][data-theme="dark"] {
+  --background: #141218;
+  --surface: #1d1b20;
+  --foreground: #e6e0e9;
+  --muted: #cac4d0;
+  --border: #49454f;
+
+  --sidebar: #211f26;
+  --sidebar-foreground: #cac4d0;
+  --sidebar-active: #e6e0e9;
+}

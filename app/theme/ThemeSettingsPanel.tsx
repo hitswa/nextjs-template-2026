@@ -90,9 +90,10 @@ export function ThemeSettingsPanel() {
   const [open, setOpen] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
-  const { settings, update, reset, exportTheme, importTheme } = useTheme();
+  const { settings, update, reset, resolvedMode, exportTheme, importTheme } =
+    useTheme();
 
-  const colors = resolveColors(settings);
+  const colors = resolveColors(settings, resolvedMode);
   const variants = Object.keys(THEME_STYLES[settings.style].variants);
 
   const setColor = (key: keyof BrandColors, value: string) =>
@@ -131,7 +132,7 @@ export function ThemeSettingsPanel() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-10 end-6 z-50 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:opacity-90"
+        className="fixed bottom-10 inset-e-6 z-50 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:opacity-90"
       >
         ⚙ Theme
       </button>
@@ -143,7 +144,7 @@ export function ThemeSettingsPanel() {
             onClick={() => setOpen(false)}
             aria-hidden
           />
-          <div className="fixed inset-y-0 end-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto bg-surface p-5 text-foreground shadow-2xl animate-slide-up">
+          <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto bg-surface p-5 text-foreground shadow-2xl animate-slide-up">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold">Theme settings</h2>
               <button

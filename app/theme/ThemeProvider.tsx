@@ -25,7 +25,17 @@ import {
   cssVarsFor,
   isThemeSettings,
   type ThemeSettings,
+  type ThemeStyle,
 } from "./theme-config";
+
+/*
+ * Per-style stylesheets, loaded on demand the first time a style is
+ * activated (the bundler splits each into its own CSS chunk). Styles
+ * without an entry are fully defined by globals.css.
+ */
+const STYLE_SHEETS: Partial<Record<ThemeStyle, () => Promise<unknown>>> = {
+  material: () => import("./styles/material.css"),
+};
 
 interface ThemeContextValue {
   settings: ThemeSettings;
@@ -43,7 +53,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function applyToDocument(settings: ThemeSettings) {
+function applyToDocument(settings: ThemeSettings, mode: "light" | "dark") {
   const el = document.documentElement;
 
   el.dataset.themeStyle = settings.style;
@@ -56,7 +66,7 @@ function applyToDocument(settings: ThemeSettings) {
   if (settings.mode === "system") delete el.dataset.theme;
   else el.dataset.theme = settings.mode;
 
-  const vars = cssVarsFor(settings);
+  const vars = cssVarsFor(settings, mode);
   for (const [name, value] of Object.entries(vars)) {
     el.style.setProperty(name, value);
   }
@@ -79,15 +89,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Apply + persist on every change.
+  // Load the active style's stylesheet on demand (no-op once cached).
   useEffect(() => {
-    applyToDocument(settings);
+    STYLE_SHEETS[settings.style]?.();
+  }, [settings.style]);
+
+  // Apply + persist on every change. Re-runs on resolvedMode changes too,
+  // since brand colors can differ per scheme (e.g. Material 3 dark).
+  useEffect(() => {
+    applyToDocument(settings, resolvedMode);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
       // storage full (e.g. huge logo data-URLs) — theme still applies
     }
-  }, [settings]);
+  }, [settings, resolvedMode]);
 
   // Track the OS scheme so consumers (e.g. logo picking) know the
   // effective mode even when settings.mode === "system".
@@ -105,6 +121,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     mql.addEventListener("change", compute);
     return () => mql.removeEventListener("change", compute);
   }, [settings.mode]);
+
+  // Ripple origin: one delegated listener stamps the pointer position on
+  // any `.ripple` element so the CSS circle expands from the click point.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (!(e.target instanceof Element)) return;
+      const el = e.target.closest<HTMLElement>(".ripple");
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty(
+        "--ripple-x",
+        `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(2)}%`,
+      );
+      el.style.setProperty(
+        "--ripple-y",
+        `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(2)}%`,
+      );
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
 
   const update = useCallback((patch: Partial<ThemeSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));

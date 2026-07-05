@@ -29,6 +29,13 @@ export interface BrandColors {
   tertiary: string;
 }
 
+/** Some design systems (e.g. Material 3) use different brand colors per
+ *  color scheme. `dark` is optional — omitted means "same as light". */
+export interface VariantColors {
+  light: BrandColors;
+  dark?: BrandColors;
+}
+
 export interface WhitelabelSettings {
   brandName: string;
   tagline?: string;
@@ -59,50 +66,83 @@ export const STORAGE_KEY = "wealthos-theme-v1";
 
 export const THEME_STYLES: Record<
   ThemeStyle,
-  { label: string; variants: Record<string, BrandColors> }
+  { label: string; variants: Record<string, VariantColors> }
 > = {
   default: {
     label: "WealthOS",
     variants: {
-      default: { primary: "#1f3864", secondary: "#1e9e6a", tertiary: "#e9a23b" },
-      emerald: { primary: "#065f46", secondary: "#0d9488", tertiary: "#f59e0b" },
-      plum: { primary: "#581c87", secondary: "#9333ea", tertiary: "#eab308" },
+      default: {
+        light: { primary: "#1f3864", secondary: "#1e9e6a", tertiary: "#e9a23b" },
+      },
+      emerald: {
+        light: { primary: "#065f46", secondary: "#0d9488", tertiary: "#f59e0b" },
+      },
+      plum: {
+        light: { primary: "#581c87", secondary: "#9333ea", tertiary: "#eab308" },
+      },
     },
   },
   bootstrap: {
     label: "Bootstrap",
     variants: {
-      default: { primary: "#0d6efd", secondary: "#6c757d", tertiary: "#ffc107" },
-      success: { primary: "#198754", secondary: "#6c757d", tertiary: "#0dcaf0" },
-      danger: { primary: "#dc3545", secondary: "#6c757d", tertiary: "#ffc107" },
+      default: {
+        light: { primary: "#0d6efd", secondary: "#6c757d", tertiary: "#ffc107" },
+      },
+      success: {
+        light: { primary: "#198754", secondary: "#6c757d", tertiary: "#0dcaf0" },
+      },
+      danger: {
+        light: { primary: "#dc3545", secondary: "#6c757d", tertiary: "#ffc107" },
+      },
     },
   },
   material: {
     label: "Material Design",
     variants: {
-      default: { primary: "#6750a4", secondary: "#625b71", tertiary: "#7d5260" },
-      teal: { primary: "#00695c", secondary: "#4db6ac", tertiary: "#ffab40" },
+      /* M3 baseline: 40-tone palette in light, 80-tone in dark */
+      default: {
+        light: { primary: "#6750a4", secondary: "#625b71", tertiary: "#7d5260" },
+        dark: { primary: "#d0bcff", secondary: "#ccc2dc", tertiary: "#efb8c8" },
+      },
+      teal: {
+        light: { primary: "#00695c", secondary: "#4db6ac", tertiary: "#ffab40" },
+        dark: { primary: "#80cbc4", secondary: "#b2dfdb", tertiary: "#ffd180" },
+      },
     },
   },
   fluent: {
     label: "Fluent Design",
     variants: {
-      default: { primary: "#0f6cbd", secondary: "#616161", tertiary: "#c239b3" },
-      steel: { primary: "#38546d", secondary: "#69797e", tertiary: "#d83b01" },
+      default: {
+        light: { primary: "#0f6cbd", secondary: "#616161", tertiary: "#c239b3" },
+      },
+      steel: {
+        light: { primary: "#38546d", secondary: "#69797e", tertiary: "#d83b01" },
+      },
     },
   },
   glass: {
     label: "Glass",
     variants: {
-      default: { primary: "#3b5bdb", secondary: "#12b886", tertiary: "#f08c00" },
-      aurora: { primary: "#7048e8", secondary: "#0ca678", tertiary: "#e64980" },
+      default: {
+        light: { primary: "#3b5bdb", secondary: "#12b886", tertiary: "#f08c00" },
+      },
+      aurora: {
+        light: { primary: "#7048e8", secondary: "#0ca678", tertiary: "#e64980" },
+      },
     },
   },
   shadcn: {
     label: "shadcn",
     variants: {
-      default: { primary: "#18181b", secondary: "#71717a", tertiary: "#a1a1aa" },
-      slate: { primary: "#0f172a", secondary: "#475569", tertiary: "#94a3b8" },
+      default: {
+        light: { primary: "#18181b", secondary: "#71717a", tertiary: "#a1a1aa" },
+        dark: { primary: "#fafafa", secondary: "#a1a1aa", tertiary: "#71717a" },
+      },
+      slate: {
+        light: { primary: "#0f172a", secondary: "#475569", tertiary: "#94a3b8" },
+        dark: { primary: "#f8fafc", secondary: "#94a3b8", tertiary: "#64748b" },
+      },
     },
   },
 };
@@ -122,12 +162,16 @@ export const DEFAULT_SETTINGS: ThemeSettings = {
   },
 };
 
-/** Variant colors with the user's custom picks layered on top. */
-export function resolveColors(settings: ThemeSettings): BrandColors {
+/** Variant colors for the effective scheme, with custom picks on top. */
+export function resolveColors(
+  settings: ThemeSettings,
+  mode: "light" | "dark",
+): BrandColors {
   const style = THEME_STYLES[settings.style] ?? THEME_STYLES.default;
   const variant =
     style.variants[settings.variant] ?? Object.values(style.variants)[0];
-  return { ...variant, ...settings.customColors };
+  const base = mode === "dark" && variant.dark ? variant.dark : variant.light;
+  return { ...base, ...settings.customColors };
 }
 
 /** Black or white text, whichever contrasts better with a hex color. */
@@ -145,8 +189,11 @@ export function contrastOn(hex: string): string {
 }
 
 /** The inline CSS variables ThemeProvider stamps on <html>. */
-export function cssVarsFor(settings: ThemeSettings): Record<string, string> {
-  const colors = resolveColors(settings);
+export function cssVarsFor(
+  settings: ThemeSettings,
+  mode: "light" | "dark",
+): Record<string, string> {
+  const colors = resolveColors(settings, mode);
   return {
     "--primary": colors.primary,
     "--primary-foreground": contrastOn(colors.primary),
