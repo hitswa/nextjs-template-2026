@@ -15,6 +15,8 @@
  */
 
 import { useState } from "react";
+import { useTheme } from "../theme/ThemeProvider";
+import { ThemeSettingsPanel } from "../theme/ThemeSettingsPanel";
 
 const NAV_ITEMS = [
   "Dashboard",
@@ -31,6 +33,17 @@ export default function DashboardPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const { settings, resolvedMode } = useTheme();
+  const { brandName, tagline, logos } = settings.whitelabel;
+  const logo =
+    resolvedMode === "dark"
+      ? collapsed
+        ? logos.darkSmall
+        : logos.darkLarge
+      : collapsed
+        ? logos.lightSmall
+        : logos.lightLarge;
+
   return (
     <div
       className={`grid h-dvh w-full grid-cols-1 grid-rows-[auto_1fr_auto] overflow-hidden ${
@@ -44,15 +57,22 @@ export default function DashboardPage() {
           mobileOpen ? "fixed inset-y-0 inset-s-0 z-50 flex w-70" : "hidden"
         } lg:static lg:z-auto lg:flex lg:w-auto`}
       >
-        {/* Branding area — pinned to the top */}
+        {/* Branding area — pinned to the top; whitelabel-driven */}
         <div className={`shrink-0 py-8 ${collapsed ? "px-0 text-center" : "px-6"}`}>
-          <div className="text-2xl font-bold text-sidebar-active">
-            {collapsed ? "W" : "WealthOS"}
-          </div>
-          {!collapsed && (
-            <div className="mt-1 text-xs tracking-wide">
-              Family Wealth Management
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- data-URL logos
+            <img
+              src={logo}
+              alt={brandName}
+              className={`mx-auto ${collapsed ? "h-8" : "h-10"} w-auto object-contain`}
+            />
+          ) : (
+            <div className="text-2xl font-bold text-sidebar-active">
+              {collapsed ? brandName.charAt(0) : brandName}
             </div>
+          )}
+          {!collapsed && tagline && (
+            <div className="mt-1 text-xs tracking-wide">{tagline}</div>
           )}
         </div>
 
@@ -201,9 +221,13 @@ export default function DashboardPage() {
 
       {/* ───── Copyright bar: always visible under the main area ───── */}
       <footer className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-surface px-4 text-xs text-muted sm:px-8">
-        <span>© {new Date().getFullYear()} WealthOS. All rights reserved.</span>
+        <span>
+          © {new Date().getFullYear()} {brandName}. All rights reserved.
+        </span>
         <span className="hidden sm:inline">Privacy · Terms</span>
       </footer>
+
+      <ThemeSettingsPanel />
     </div>
   );
 }

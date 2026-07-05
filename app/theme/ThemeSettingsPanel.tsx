@@ -1,0 +1,349 @@
+"use client";
+
+/*
+ * Theme settings panel — a floating "⚙ Theme" button that opens a drawer
+ * with every customisation option: style, variant, mode, colors, density,
+ * radius, motion, whitelabeling, and export/import. Drives everything
+ * through useTheme(); it owns no theme logic itself.
+ */
+
+import { useRef, useState, type ChangeEvent } from "react";
+import { useTheme } from "./ThemeProvider";
+import {
+  THEME_STYLES,
+  resolveColors,
+  type BrandColors,
+  type Density,
+  type MotionPreset,
+  type RadiusScale,
+  type ThemeSettings,
+  type ThemeStyle,
+} from "./theme-config";
+
+const MODES = ["system", "light", "dark"] as const;
+const DENSITIES: Density[] = ["tight", "medium", "loose"];
+const RADII: RadiusScale[] = ["auto", "none", "sm", "md", "lg", "full"];
+const MOTIONS: MotionPreset[] = ["none", "minimal", "smooth", "playful"];
+const LOGO_SLOTS = [
+  ["lightLarge", "Light · large"],
+  ["lightSmall", "Light · small"],
+  ["darkLarge", "Dark · large"],
+  ["darkSmall", "Dark · small"],
+] as const;
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-b border-border pb-4">
+      <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Chips<T extends string>({
+  options,
+  value,
+  onPick,
+}: {
+  options: readonly T[];
+  value: T;
+  onPick: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          type="button"
+          onClick={() => onPick(opt)}
+          className={`rounded-md border px-2.5 py-1 text-xs capitalize transition ${
+            value === opt
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-surface hover:bg-foreground/5"
+          }`}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ThemeSettingsPanel() {
+  const [open, setOpen] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const { settings, update, reset, exportTheme, importTheme } = useTheme();
+
+  const colors = resolveColors(settings);
+  const variants = Object.keys(THEME_STYLES[settings.style].variants);
+
+  const setColor = (key: keyof BrandColors, value: string) =>
+    update({ customColors: { ...settings.customColors, [key]: value } });
+
+  const setLogo = async (
+    slot: keyof ThemeSettings["whitelabel"]["logos"],
+    e: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await fileToDataUrl(file);
+    update({
+      whitelabel: {
+        ...settings.whitelabel,
+        logos: { ...settings.whitelabel.logos, [slot]: dataUrl },
+      },
+    });
+  };
+
+  const onImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      await importTheme(file);
+      setImportError(null);
+    } catch {
+      setImportError("Invalid theme file");
+    }
+  };
+
+  return (
+    <>
+      {/* Floating opener */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="fixed bottom-10 end-6 z-50 rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg transition hover:opacity-90"
+      >
+        ⚙ Theme
+      </button>
+
+      {open && (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-black/40"
+            onClick={() => setOpen(false)}
+            aria-hidden
+          />
+          <div className="fixed inset-y-0 end-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto bg-surface p-5 text-foreground shadow-2xl animate-slide-up">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold">Theme settings</h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-md px-2 py-1 text-sm hover:bg-foreground/5"
+              >
+                ✕
+              </button>
+            </div>
+
+            <Section title="Theme style">
+              <Chips
+                options={Object.keys(THEME_STYLES) as ThemeStyle[]}
+                value={settings.style}
+                onPick={(style) =>
+                  update({ style, variant: "default", customColors: undefined })
+                }
+              />
+            </Section>
+
+            <Section title="Color variant">
+              <Chips
+                options={variants}
+                value={settings.variant}
+                onPick={(variant) =>
+                  update({ variant, customColors: undefined })
+                }
+              />
+            </Section>
+
+            <Section title="Custom colors">
+              <div className="flex items-center gap-3">
+                {(["primary", "secondary", "tertiary"] as const).map((key) => (
+                  <label key={key} className="flex flex-col items-center gap-1">
+                    <input
+                      type="color"
+                      value={colors[key]}
+                      onChange={(e) => setColor(key, e.target.value)}
+                      className="size-9 cursor-pointer rounded border border-border bg-surface"
+                    />
+                    <span className="text-[10px] capitalize text-muted">
+                      {key}
+                    </span>
+                  </label>
+                ))}
+                {settings.customColors && (
+                  <button
+                    type="button"
+                    onClick={() => update({ customColors: undefined })}
+                    className="ms-auto self-start text-xs text-primary hover:underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </Section>
+
+            <Section title="Mode">
+              <Chips
+                options={MODES}
+                value={settings.mode}
+                onPick={(mode) => update({ mode })}
+              />
+            </Section>
+
+            <Section title="Spacing density">
+              <Chips
+                options={DENSITIES}
+                value={settings.density}
+                onPick={(density) => update({ density })}
+              />
+            </Section>
+
+            <Section title="Corner radius">
+              <Chips
+                options={RADII}
+                value={settings.radius}
+                onPick={(radius) => update({ radius })}
+              />
+            </Section>
+
+            <Section title="Animations">
+              <Chips
+                options={MOTIONS}
+                value={settings.motion}
+                onPick={(motion) => update({ motion })}
+              />
+            </Section>
+
+            <Section title="Whitelabel">
+              <div className="flex flex-col gap-2">
+                <input
+                  type="text"
+                  value={settings.whitelabel.brandName}
+                  onChange={(e) =>
+                    update({
+                      whitelabel: {
+                        ...settings.whitelabel,
+                        brandName: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Brand name"
+                  className="h-9 rounded-md border border-border bg-background px-3 text-sm"
+                />
+                <input
+                  type="text"
+                  value={settings.whitelabel.tagline ?? ""}
+                  onChange={(e) =>
+                    update({
+                      whitelabel: {
+                        ...settings.whitelabel,
+                        tagline: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Tagline"
+                  className="h-9 rounded-md border border-border bg-background px-3 text-sm"
+                />
+                {LOGO_SLOTS.map(([slot, label]) => (
+                  <div key={slot} className="flex items-center gap-2 text-xs">
+                    <span className="w-24 shrink-0 text-muted">{label}</span>
+                    {settings.whitelabel.logos[slot] ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={settings.whitelabel.logos[slot]}
+                          alt={label}
+                          className="h-6 max-w-20 rounded bg-foreground/5 object-contain px-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            update({
+                              whitelabel: {
+                                ...settings.whitelabel,
+                                logos: {
+                                  ...settings.whitelabel.logos,
+                                  [slot]: undefined,
+                                },
+                              },
+                            })
+                          }
+                          className="text-primary hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </>
+                    ) : (
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setLogo(slot, e)}
+                        className="text-xs"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Section>
+
+            <Section title="Backup">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={exportTheme}
+                  className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+                >
+                  Export JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="rounded-md border border-border px-3 py-1.5 text-xs transition hover:bg-foreground/5"
+                >
+                  Import…
+                </button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json"
+                  onChange={onImport}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="ms-auto text-xs text-muted hover:text-foreground hover:underline"
+                >
+                  Reset all
+                </button>
+              </div>
+              {importError && (
+                <div className="mt-2 text-xs text-red-500">{importError}</div>
+              )}
+            </Section>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
