@@ -35,9 +35,14 @@ export function localeName(locale: Locale): string {
   return byCode.get(locale)?.name ?? locale;
 }
 
-/** Writing direction — stamped on <html dir>; the layout mirrors itself. */
+/** Writing direction — stamped on <html dir>; the layout mirrors itself.
+ *  The catalog may use the 4-value vocabulary (ltr/rtl/ltro/rtlo);
+ *  "o" variants mean bidi OVERRIDE (Unicode RLO/LRO), which must never
+ *  be applied to page layout — it would force embedded Latin/numbers
+ *  to render reversed. For <html dir> they normalize to their base
+ *  direction. */
 export function dirFor(locale: Locale): "ltr" | "rtl" {
-  return byCode.get(locale)?.direction === "rtl" ? "rtl" : "ltr";
+  return byCode.get(locale)?.direction.startsWith("rtl") ? "rtl" : "ltr";
 }
 
 export function hasLocale(value: string): boolean {
