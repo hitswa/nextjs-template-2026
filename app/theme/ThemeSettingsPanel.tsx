@@ -10,7 +10,11 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useTheme } from "./ThemeProvider";
 import {
+  FONT_SCALE_MAX,
+  FONT_SCALE_MIN,
+  FONT_SCALE_STEP,
   THEME_STYLES,
+  clampFontScale,
   resolveColors,
   type BrandColors,
   type Density,
@@ -217,6 +221,53 @@ export function ThemeSettingsPanel() {
                 value={settings.density}
                 onPick={(density) => update({ density })}
               />
+            </Section>
+
+            <Section title="Font size">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Decrease font size"
+                  disabled={settings.fontScale <= FONT_SCALE_MIN}
+                  onClick={() =>
+                    update({
+                      fontScale: clampFontScale(
+                        settings.fontScale - FONT_SCALE_STEP,
+                      ),
+                    })
+                  }
+                  className="focus-ring size-8 rounded-md border border-border bg-surface text-sm hover:bg-foreground/5 disabled:opacity-40"
+                >
+                  A−
+                </button>
+                <span className="w-12 text-center text-xs text-muted">
+                  {Math.round(settings.fontScale * 100)}%
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase font size"
+                  disabled={settings.fontScale >= FONT_SCALE_MAX}
+                  onClick={() =>
+                    update({
+                      fontScale: clampFontScale(
+                        settings.fontScale + FONT_SCALE_STEP,
+                      ),
+                    })
+                  }
+                  className="focus-ring size-8 rounded-md border border-border bg-surface text-sm hover:bg-foreground/5 disabled:opacity-40"
+                >
+                  A+
+                </button>
+                {settings.fontScale !== 1 && (
+                  <button
+                    type="button"
+                    onClick={() => update({ fontScale: 1 })}
+                    className="ms-auto text-xs text-primary hover:underline"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
             </Section>
 
             <Section title="Corner radius">

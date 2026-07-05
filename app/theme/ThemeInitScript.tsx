@@ -24,6 +24,7 @@ if(s.density)d.dataset.density=s.density;
 if(s.motion)d.dataset.motion=s.motion;
 if(s.radius&&s.radius!=="auto")d.dataset.radius=s.radius;
 if(s.mode&&s.mode!=="system")d.dataset.theme=s.mode;
+if(typeof s.fontScale==="number")d.style.setProperty("--font-scale",s.fontScale);
 }catch(e){}})()`;
 
 export function ThemeInitScript() {

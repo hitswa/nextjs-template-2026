@@ -70,6 +70,8 @@ function applyToDocument(settings: ThemeSettings, mode: "light" | "dark") {
   if (settings.mode === "system") delete el.dataset.theme;
   else el.dataset.theme = settings.mode;
 
+  el.style.setProperty("--font-scale", String(settings.fontScale ?? 1));
+
   const vars = cssVarsFor(settings, mode);
   for (const [name, value] of Object.entries(vars)) {
     el.style.setProperty(name, value);
