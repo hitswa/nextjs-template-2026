@@ -26,6 +26,14 @@ import {
   CURRENCY_PLACEMENTS,
   SAMPLE_RATES,
 } from "./currency-config";
+import { useNumber } from "./NumberProvider";
+import {
+  CASE_FIRSTS,
+  DECIMAL_SEPS,
+  GROUP_SEPS,
+  GROUPING_MODES,
+  NEGATIVE_STYLES,
+} from "./number-config";
 
 const CONVERSION_ZONES = ["UTC", "America/New_York", "Asia/Dubai"];
 
@@ -145,10 +153,35 @@ function MoneyPreview() {
   );
 }
 
+/* Number preview: formatted samples + a live sort of a tricky list. */
+const SORT_SAMPLE = ["item10", "item2", "Zebra", "apple", "Éclair", "item1"];
+
+function NumberPreview() {
+  const { formatNumber, compare } = useNumber();
+  return (
+    <div className="rounded-xl border border-border bg-background p-4 text-sm">
+      <div className="flex flex-col gap-1 tabular-nums">
+        <div className="flex justify-between gap-2">
+          <span className="text-xs text-muted">positive</span>
+          <span>{formatNumber(12345678.91)}</span>
+        </div>
+        <div className="flex justify-between gap-2">
+          <span className="text-xs text-muted">negative</span>
+          <span>{formatNumber(-98765.43)}</span>
+        </div>
+      </div>
+      <div className="mt-3 border-t border-border pt-2 text-xs text-muted">
+        sorted: {[...SORT_SAMPLE].sort(compare).join(" · ")}
+      </div>
+    </div>
+  );
+}
+
 export function DateTimeSettingsPanel() {
   const [open, setOpen] = useState(false);
   const { prefs, update, reset } = useDateTime();
   const currency = useCurrency();
+  const number = useNumber();
 
   return (
     <>
@@ -273,11 +306,63 @@ export function DateTimeSettingsPanel() {
               />
             </Section>
 
+            <NumberPreview />
+
+            <Section title="Negative numbers">
+              <Chips
+                options={NEGATIVE_STYLES}
+                value={number.prefs.negative}
+                onPick={(negative) => number.update({ negative })}
+              />
+            </Section>
+
+            <Section title="Decimal separator">
+              <Chips
+                options={DECIMAL_SEPS}
+                value={number.prefs.decimalSeparator}
+                onPick={(decimalSeparator) =>
+                  number.update({ decimalSeparator })
+                }
+              />
+            </Section>
+
+            <Section title="Thousands separator">
+              <Chips
+                options={GROUP_SEPS}
+                value={number.prefs.groupSeparator}
+                onPick={(groupSeparator) => number.update({ groupSeparator })}
+              />
+            </Section>
+
+            <Section title="Digit grouping">
+              <Chips
+                options={GROUPING_MODES}
+                value={number.prefs.grouping}
+                onPick={(grouping) => number.update({ grouping })}
+              />
+            </Section>
+
+            <Section title="Sorting">
+              <div className="flex flex-col gap-2">
+                <Chips
+                  options={["numeric", "literal"] as const}
+                  value={number.prefs.numericSort ? "numeric" : "literal"}
+                  onPick={(v) => number.update({ numericSort: v === "numeric" })}
+                />
+                <Chips
+                  options={CASE_FIRSTS}
+                  value={number.prefs.caseFirst}
+                  onPick={(caseFirst) => number.update({ caseFirst })}
+                />
+              </div>
+            </Section>
+
             <button
               type="button"
               onClick={() => {
                 reset();
                 currency.reset();
+                number.reset();
               }}
               className="self-start text-xs text-primary hover:underline"
             >

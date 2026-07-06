@@ -8,6 +8,7 @@ import { dirFor, hasLocale } from "../i18n/config";
 import { translatedLocales } from "../i18n/dictionaries";
 import { DateTimeProvider } from "../i18n/DateTimeProvider";
 import { CurrencyProvider } from "../i18n/CurrencyProvider";
+import { NumberProvider } from "../i18n/NumberProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,7 +52,9 @@ export default async function RootLayout({
         <ThemeInitScript />
         <ThemeProvider>
           <DateTimeProvider locale={lang}>
-            <CurrencyProvider locale={lang}>{children}</CurrencyProvider>
+            <CurrencyProvider locale={lang}>
+              <NumberProvider locale={lang}>{children}</NumberProvider>
+            </CurrencyProvider>
           </DateTimeProvider>
         </ThemeProvider>
       </body>
