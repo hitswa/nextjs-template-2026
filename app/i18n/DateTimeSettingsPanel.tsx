@@ -8,8 +8,9 @@
  * converted into a few reference zones.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDateTime } from "./DateTimeProvider";
+import { useModalFocus } from "../lib/useModalFocus";
 import { useCurrency } from "./CurrencyProvider";
 import { useNow } from "./useNow";
 import {
@@ -77,8 +78,9 @@ function Chips<T extends string>({
         <button
           key={opt}
           type="button"
+          aria-pressed={value === opt}
           onClick={() => onPick(opt)}
-          className={`rounded-md border px-2.5 py-1 text-xs capitalize transition ${
+          className={`min-h-[24px] min-w-[24px] rounded-md border px-2.5 py-1 text-xs capitalize transition ${
             value === opt
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-surface hover:bg-foreground/5"
@@ -235,6 +237,17 @@ function RegionPreview() {
 
 export function DateTimeSettingsPanel() {
   const [open, setOpen] = useState(false);
+
+  const dialogRef = useModalFocus<HTMLDivElement>(open);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const { prefs, update, reset } = useDateTime();
   const currency = useCurrency();
   const number = useNumber();
@@ -252,18 +265,30 @@ export function DateTimeSettingsPanel() {
 
       {open && (
         <>
-          <div
+          <button
+            type="button"
+            aria-label="Close"
+            tabIndex={-1}
             className="fixed inset-0 z-50 bg-black/40"
             onClick={() => setOpen(false)}
-            aria-hidden
           />
-          <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up">
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="regional-settings-title"
+            className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up"
+          >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold">Regional settings</h2>
+              <h2 id="regional-settings-title" className="text-base font-semibold">
+                Regional settings
+              </h2>
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setOpen(false)}
-                className="rounded-md px-2 py-1 text-sm hover:bg-foreground/5"
+                className="min-h-[24px] min-w-[24px] rounded-md px-2 py-1 text-sm hover:bg-foreground/5"
               >
                 ✕
               </button>
@@ -290,6 +315,7 @@ export function DateTimeSettingsPanel() {
 
             <Section title="Calendar system">
               <select
+                aria-label="Calendar system"
                 value={prefs.calendar}
                 onChange={(e) => update({ calendar: e.target.value })}
                 className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
@@ -304,6 +330,7 @@ export function DateTimeSettingsPanel() {
 
             <Section title="Numbering system">
               <select
+                aria-label="Numbering system"
                 value={prefs.numberingSystem}
                 onChange={(e) => update({ numberingSystem: e.target.value })}
                 className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
@@ -318,6 +345,7 @@ export function DateTimeSettingsPanel() {
 
             <Section title="Time zone">
               <select
+                aria-label="Time zone"
                 value={prefs.timeZone}
                 onChange={(e) => update({ timeZone: e.target.value })}
                 className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
@@ -335,6 +363,7 @@ export function DateTimeSettingsPanel() {
 
             <Section title="Currency">
               <select
+                aria-label="Currency"
                 value={currency.prefs.currency}
                 onChange={(e) => currency.update({ currency: e.target.value })}
                 className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
@@ -418,6 +447,7 @@ export function DateTimeSettingsPanel() {
 
             <Section title="Country / region">
               <select
+                aria-label="Country or region"
                 value={region.prefs.region}
                 onChange={(e) => region.update({ region: e.target.value })}
                 className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
@@ -483,7 +513,7 @@ export function DateTimeSettingsPanel() {
                 number.reset();
                 region.reset();
               }}
-              className="self-start text-xs text-primary hover:underline"
+              className="self-start text-xs text-primary hover:underline min-h-[24px]"
             >
               Reset to defaults
             </button>

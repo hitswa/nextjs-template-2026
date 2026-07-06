@@ -10,15 +10,8 @@
  * Persistence is gated on `loaded` (see ThemeProvider).
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { usePersistentPrefs } from "../lib/usePersistentPrefs";
 import type { Locale } from "./config";
 import { useDateTime } from "./DateTimeProvider";
 import {
@@ -68,38 +61,11 @@ export function RegionProvider({
   children: ReactNode;
 }) {
   const { prefs: dtPrefs } = useDateTime();
-  const [prefs, setPrefs] = useState<RegionPrefs>(DEFAULT_REGION_PREFS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(REGION_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (isRegionPrefs(parsed)) {
-          setPrefs({ ...DEFAULT_REGION_PREFS, ...parsed });
-        }
-      }
-    } catch {
-      // corrupt storage — defaults
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(REGION_STORAGE_KEY, JSON.stringify(prefs));
-    } catch {
-      // storage unavailable — prefs still work for the session
-    }
-  }, [prefs, loaded]);
-
-  const update = useCallback((patch: Partial<RegionPrefs>) => {
-    setPrefs((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const reset = useCallback(() => setPrefs(DEFAULT_REGION_PREFS), []);
+  const { prefs, update, reset } = usePersistentPrefs<RegionPrefs>(
+    REGION_STORAGE_KEY,
+    DEFAULT_REGION_PREFS,
+    isRegionPrefs,
+  );
 
   const value = useMemo<RegionContextValue>(() => {
     const data = regionData(prefs.region);

@@ -11,15 +11,8 @@
  * remount race this prevents).
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { usePersistentPrefs } from "../lib/usePersistentPrefs";
 import type { Locale } from "./config";
 import {
   DEFAULT_DT_PREFS,
@@ -69,38 +62,11 @@ export function DateTimeProvider({
   locale: Locale;
   children: ReactNode;
 }) {
-  const [prefs, setPrefs] = useState<DateTimePrefs>(DEFAULT_DT_PREFS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(DT_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (isDateTimePrefs(parsed)) {
-          setPrefs({ ...DEFAULT_DT_PREFS, ...parsed });
-        }
-      }
-    } catch {
-      // corrupt storage — defaults
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(DT_STORAGE_KEY, JSON.stringify(prefs));
-    } catch {
-      // storage unavailable — prefs still work for the session
-    }
-  }, [prefs, loaded]);
-
-  const update = useCallback((patch: Partial<DateTimePrefs>) => {
-    setPrefs((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const reset = useCallback(() => setPrefs(DEFAULT_DT_PREFS), []);
+  const { prefs, update, reset } = usePersistentPrefs<DateTimePrefs>(
+    DT_STORAGE_KEY,
+    DEFAULT_DT_PREFS,
+    isDateTimePrefs,
+  );
 
   const value = useMemo<DateTimeContextValue>(() => {
     const tag = buildLocaleTag(locale, prefs);

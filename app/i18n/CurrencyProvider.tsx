@@ -9,15 +9,8 @@
  * ThemeProvider for the remount race this prevents).
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { usePersistentPrefs } from "../lib/usePersistentPrefs";
 import type { Locale } from "./config";
 import { useDateTime } from "./DateTimeProvider";
 import {
@@ -51,38 +44,11 @@ export function CurrencyProvider({
   children: ReactNode;
 }) {
   const { prefs: dtPrefs } = useDateTime();
-  const [prefs, setPrefs] = useState<CurrencyPrefs>(DEFAULT_CUR_PREFS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(CUR_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (isCurrencyPrefs(parsed)) {
-          setPrefs({ ...DEFAULT_CUR_PREFS, ...parsed });
-        }
-      }
-    } catch {
-      // corrupt storage — defaults
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(CUR_STORAGE_KEY, JSON.stringify(prefs));
-    } catch {
-      // storage unavailable — prefs still work for the session
-    }
-  }, [prefs, loaded]);
-
-  const update = useCallback((patch: Partial<CurrencyPrefs>) => {
-    setPrefs((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const reset = useCallback(() => setPrefs(DEFAULT_CUR_PREFS), []);
+  const { prefs, update, reset } = usePersistentPrefs<CurrencyPrefs>(
+    CUR_STORAGE_KEY,
+    DEFAULT_CUR_PREFS,
+    isCurrencyPrefs,
+  );
 
   const value = useMemo<CurrencyContextValue>(() => {
     // money follows the user's numbering-system pref, like dates do

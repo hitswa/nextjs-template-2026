@@ -27,6 +27,7 @@ import {
   type ThemeSettings,
   type ThemeStyle,
 } from "./theme-config";
+import { usePersistentPrefs } from "../lib/usePersistentPrefs";
 
 /*
  * Per-style stylesheets, loaded on demand the first time a style is
@@ -80,32 +81,20 @@ function applyToDocument(settings: ThemeSettings, mode: "light" | "dark") {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<ThemeSettings>(DEFAULT_SETTINGS);
-  // Until the load effect has run, `settings` is just the placeholder
-  // defaults — nothing may be applied or persisted from it, or a
-  // remount (e.g. locale switch remounting the [lang] layout) would
-  // overwrite the user's stored theme with defaults.
-  const [loaded, setLoaded] = useState(false);
+  // Loading, merging over defaults, and persist-only-after-load all live
+  // in the shared hook (see usePersistentPrefs for why each matters).
+  const {
+    prefs: settings,
+    setPrefs: setSettings,
+    update,
+    reset,
+    loaded,
+  } = usePersistentPrefs<ThemeSettings>(
+    STORAGE_KEY,
+    DEFAULT_SETTINGS,
+    isThemeSettings,
+  );
   const [resolvedMode, setResolvedMode] = useState<"light" | "dark">("light");
-
-  // Load persisted settings once on mount.
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        // merge over defaults: settings saved before a field existed
-        // (e.g. `motion`) would otherwise stamp data-motion="undefined"
-        // and silently break that subsystem
-        if (isThemeSettings(parsed)) {
-          setSettings({ ...DEFAULT_SETTINGS, ...parsed });
-        }
-      }
-    } catch {
-      // corrupt storage — fall back to defaults
-    }
-    setLoaded(true);
-  }, []);
 
   // Load the active style's stylesheet on demand (no-op once cached).
   useEffect(() => {
@@ -113,18 +102,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     STYLE_SHEETS[settings.style]?.();
   }, [settings.style, loaded]);
 
-  // Apply + persist on every change. Re-runs on resolvedMode changes too,
-  // since brand colors can differ per scheme (e.g. Material 3 dark).
-  // Gated on `loaded`: before that, the DOM keeps the attributes the
-  // pre-paint init script stamped (no flash), and storage stays intact.
+  // Apply on every change. Re-runs on resolvedMode changes too, since
+  // brand colors can differ per scheme (e.g. Material 3 dark). Gated on
+  // `loaded`: before that, the DOM keeps the attributes the pre-paint
+  // init script stamped (no flash of defaults).
   useEffect(() => {
     if (!loaded) return;
     applyToDocument(settings, resolvedMode);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    } catch {
-      // storage full (e.g. huge logo data-URLs) — theme still applies
-    }
   }, [settings, resolvedMode, loaded]);
 
   // Track the OS scheme so consumers (e.g. logo picking) know the
@@ -211,12 +195,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const update = useCallback((patch: Partial<ThemeSettings>) => {
-    setSettings((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const reset = useCallback(() => setSettings(DEFAULT_SETTINGS), []);
-
   const exportTheme = useCallback(() => {
     const blob = new Blob([JSON.stringify(settings, null, 2)], {
       type: "application/json",
@@ -237,7 +215,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       throw new Error("Not a valid theme settings file");
     }
     setSettings(parsed);
-  }, []);
+  }, [setSettings]);
 
   return (
     <ThemeContext.Provider

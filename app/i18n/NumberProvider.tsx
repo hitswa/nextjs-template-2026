@@ -11,15 +11,8 @@
  * (see ThemeProvider for the remount race this prevents).
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { usePersistentPrefs } from "../lib/usePersistentPrefs";
 import type { Locale } from "./config";
 import { useDateTime } from "./DateTimeProvider";
 import {
@@ -56,38 +49,11 @@ export function NumberProvider({
   children: ReactNode;
 }) {
   const { prefs: dtPrefs } = useDateTime();
-  const [prefs, setPrefs] = useState<NumberPrefs>(DEFAULT_NUM_PREFS);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(NUM_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (isNumberPrefs(parsed)) {
-          setPrefs({ ...DEFAULT_NUM_PREFS, ...parsed });
-        }
-      }
-    } catch {
-      // corrupt storage — defaults
-    }
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      localStorage.setItem(NUM_STORAGE_KEY, JSON.stringify(prefs));
-    } catch {
-      // storage unavailable — prefs still work for the session
-    }
-  }, [prefs, loaded]);
-
-  const update = useCallback((patch: Partial<NumberPrefs>) => {
-    setPrefs((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const reset = useCallback(() => setPrefs(DEFAULT_NUM_PREFS), []);
+  const { prefs, update, reset } = usePersistentPrefs<NumberPrefs>(
+    NUM_STORAGE_KEY,
+    DEFAULT_NUM_PREFS,
+    isNumberPrefs,
+  );
 
   const value = useMemo<NumberContextValue>(() => {
     const tag =

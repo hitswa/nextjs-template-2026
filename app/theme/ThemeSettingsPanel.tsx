@@ -7,8 +7,9 @@
  * through useTheme(); it owns no theme logic itself.
  */
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useTheme } from "./ThemeProvider";
+import { useModalFocus } from "../lib/useModalFocus";
 import {
   FONT_SCALE_MAX,
   FONT_SCALE_MIN,
@@ -76,8 +77,9 @@ function Chips<T extends string>({
         <button
           key={opt}
           type="button"
+          aria-pressed={value === opt}
           onClick={() => onPick(opt)}
-          className={`rounded-md border px-2.5 py-1 text-xs capitalize transition ${
+          className={`min-h-[24px] min-w-[24px] rounded-md border px-2.5 py-1 text-xs capitalize transition ${
             value === opt
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-surface hover:bg-foreground/5"
@@ -92,6 +94,17 @@ function Chips<T extends string>({
 
 export function ThemeSettingsPanel() {
   const [open, setOpen] = useState(false);
+
+  const dialogRef = useModalFocus<HTMLDivElement>(open);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const [importError, setImportError] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const { settings, update, reset, resolvedMode, exportTheme, importTheme } =
@@ -143,18 +156,30 @@ export function ThemeSettingsPanel() {
 
       {open && (
         <>
-          <div
+          <button
+            type="button"
+            aria-label="Close"
+            tabIndex={-1}
             className="fixed inset-0 z-50 bg-black/40"
             onClick={() => setOpen(false)}
-            aria-hidden
           />
-          <div className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up">
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="theme-settings-title"
+            className="fixed inset-y-0 inset-e-0 z-50 flex w-80 flex-col gap-4 overflow-y-auto acrylic p-5 text-foreground shadow-2xl animate-slide-up"
+          >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold">Theme settings</h2>
+              <h2 id="theme-settings-title" className="text-base font-semibold">
+                Theme settings
+              </h2>
               <button
                 type="button"
+                aria-label="Close"
                 onClick={() => setOpen(false)}
-                className="rounded-md px-2 py-1 text-sm hover:bg-foreground/5"
+                className="min-h-[24px] min-w-[24px] rounded-md px-2 py-1 text-sm hover:bg-foreground/5"
               >
                 ✕
               </button>
@@ -199,7 +224,7 @@ export function ThemeSettingsPanel() {
                   <button
                     type="button"
                     onClick={() => update({ customColors: undefined })}
-                    className="ms-auto self-start text-xs text-primary hover:underline"
+                    className="ms-auto self-start text-xs text-primary hover:underline min-h-[24px]"
                   >
                     Clear
                   </button>
@@ -262,7 +287,7 @@ export function ThemeSettingsPanel() {
                   <button
                     type="button"
                     onClick={() => update({ fontScale: 1 })}
-                    className="ms-auto text-xs text-primary hover:underline"
+                    className="ms-auto text-xs text-primary hover:underline min-h-[24px]"
                   >
                     Reset
                   </button>
@@ -290,6 +315,7 @@ export function ThemeSettingsPanel() {
               <div className="flex flex-col gap-2">
                 <input
                   type="text"
+                  aria-label="Brand name"
                   value={settings.whitelabel.brandName}
                   onChange={(e) =>
                     update({
@@ -304,6 +330,7 @@ export function ThemeSettingsPanel() {
                 />
                 <input
                   type="text"
+                  aria-label="Tagline"
                   value={settings.whitelabel.tagline ?? ""}
                   onChange={(e) =>
                     update({
@@ -349,6 +376,7 @@ export function ThemeSettingsPanel() {
                       <input
                         type="file"
                         accept="image/*"
+                        aria-label={`Upload logo: ${label}`}
                         onChange={(e) => setLogo(slot, e)}
                         className="text-xs"
                       />
@@ -378,13 +406,14 @@ export function ThemeSettingsPanel() {
                   ref={importInputRef}
                   type="file"
                   accept="application/json"
+                  aria-label="Import theme file"
                   onChange={onImport}
                   className="hidden"
                 />
                 <button
                   type="button"
                   onClick={reset}
-                  className="ms-auto text-xs text-muted hover:text-foreground hover:underline"
+                  className="ms-auto text-xs text-muted hover:text-foreground hover:underline min-h-[24px]"
                 >
                   Reset all
                 </button>

@@ -29,5 +29,12 @@
     "rights": "All rights reserved.",
     "privacy": "Privacy",
     "terms": "Terms"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "mainNavigation": "Main navigation",
+    "notifications": "Notifications",
+    "profile": "Your profile",
+    "sidebar": "Sidebar"
   }
 }
