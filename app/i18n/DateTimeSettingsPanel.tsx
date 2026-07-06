@@ -36,7 +36,7 @@ import {
 } from "./number-config";
 import { useRegion } from "./RegionProvider";
 import {
-  AVAILABLE_REGIONS,
+  CONTINENTS,
   MEASUREMENT_SYSTEMS,
   NAME_ORDERS,
   PAPER_SIZES,
@@ -422,10 +422,23 @@ export function DateTimeSettingsPanel() {
                 onChange={(e) => region.update({ region: e.target.value })}
                 className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
               >
-                {AVAILABLE_REGIONS.map((code) => (
-                  <option key={code} value={code}>
-                    {code} — {region.regionName(code)}
-                  </option>
+                {CONTINENTS.map((continent) => (
+                  <optgroup
+                    key={continent.code}
+                    label={continent.label}
+                  >
+                    {[...continent.countries]
+                      .sort((a, b) =>
+                        region
+                          .regionName(a)
+                          .localeCompare(region.regionName(b)),
+                      )
+                      .map((code) => (
+                        <option key={code} value={code}>
+                          {region.regionName(code)}
+                        </option>
+                      ))}
+                  </optgroup>
                 ))}
               </select>
             </Section>
