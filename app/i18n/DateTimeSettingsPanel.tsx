@@ -34,6 +34,14 @@ import {
   GROUPING_MODES,
   NEGATIVE_STYLES,
 } from "./number-config";
+import { useRegion } from "./RegionProvider";
+import {
+  AVAILABLE_REGIONS,
+  MEASUREMENT_SYSTEMS,
+  NAME_ORDERS,
+  PAPER_SIZES,
+  PHONE_FORMATS,
+} from "./region-config";
 
 const CONVERSION_ZONES = ["UTC", "America/New_York", "Asia/Dubai"];
 
@@ -177,11 +185,60 @@ function NumberPreview() {
   );
 }
 
+/* Region preview: units, paper, a sample address / phone / name in the
+   selected country's conventions. */
+function RegionPreview() {
+  const {
+    prefs,
+    regionName,
+    resolved,
+    formatLength,
+    formatWeight,
+    formatTemperature,
+    formatAddress,
+    formatPhone,
+    formatName,
+  } = useRegion();
+
+  const address = formatAddress({
+    street: "221B Baker Street",
+    city: "Mumbai",
+    state: "Maharashtra",
+    postal: "400001",
+    country: regionName(prefs.region),
+  });
+
+  return (
+    <div className="rounded-xl border border-border bg-background p-4 text-sm">
+      <div className="flex justify-between gap-2">
+        <span className="font-medium">{regionName(prefs.region)}</span>
+        <span className="text-xs text-muted">
+          {/* bidi-isolate: calling codes stay LTR inside RTL text */}
+          <bdi dir="ltr">{resolved.callingCode}</bdi> ·{" "}
+          {resolved.paper.toUpperCase()}
+        </span>
+      </div>
+      <div className="mt-2 text-xs text-muted">
+        {formatLength(5000)} · {formatWeight(70)} · {formatTemperature(25)}
+      </div>
+      <div className="mt-3 whitespace-pre-line border-t border-border pt-2 text-xs">
+        {address.join("\n")}
+      </div>
+      <div className="mt-2 text-xs text-muted">
+        <bdi dir="ltr">{formatPhone("9876543210")}</bdi> ·{" "}
+        {formatName({ title: "Dr.", given: "Rahul", family: "Sharma" })} ·{" "}
+        {resolved.postalLabel}
+      </div>
+    </div>
+  );
+}
+
 export function DateTimeSettingsPanel() {
   const [open, setOpen] = useState(false);
   const { prefs, update, reset } = useDateTime();
   const currency = useCurrency();
   const number = useNumber();
+  const region = useRegion();
 
   return (
     <>
@@ -357,12 +414,61 @@ export function DateTimeSettingsPanel() {
               </div>
             </Section>
 
+            <RegionPreview />
+
+            <Section title="Country / region">
+              <select
+                value={region.prefs.region}
+                onChange={(e) => region.update({ region: e.target.value })}
+                className="focus-ring h-9 w-full rounded-lg border border-border bg-surface px-2 text-sm"
+              >
+                {AVAILABLE_REGIONS.map((code) => (
+                  <option key={code} value={code}>
+                    {code} — {region.regionName(code)}
+                  </option>
+                ))}
+              </select>
+            </Section>
+
+            <Section title="Measurement units">
+              <Chips
+                options={MEASUREMENT_SYSTEMS}
+                value={region.prefs.measurement}
+                onPick={(measurement) => region.update({ measurement })}
+              />
+            </Section>
+
+            <Section title="Paper size">
+              <Chips
+                options={PAPER_SIZES}
+                value={region.prefs.paper}
+                onPick={(paper) => region.update({ paper })}
+              />
+            </Section>
+
+            <Section title="Name order">
+              <Chips
+                options={NAME_ORDERS}
+                value={region.prefs.nameOrder}
+                onPick={(nameOrder) => region.update({ nameOrder })}
+              />
+            </Section>
+
+            <Section title="Phone format">
+              <Chips
+                options={PHONE_FORMATS}
+                value={region.prefs.phoneFormat}
+                onPick={(phoneFormat) => region.update({ phoneFormat })}
+              />
+            </Section>
+
             <button
               type="button"
               onClick={() => {
                 reset();
                 currency.reset();
                 number.reset();
+                region.reset();
               }}
               className="self-start text-xs text-primary hover:underline"
             >
