@@ -13,7 +13,8 @@ export type ThemeStyle =
   | "material"
   | "fluent"
   | "glass"
-  | "shadcn";
+  | "shadcn"
+  | "contrast";
 
 export type ColorMode = "system" | "light" | "dark";
 export type Density = "tight" | "medium" | "loose";
@@ -240,6 +241,19 @@ export const THEME_STYLES: Record<
       orange: {
         light: { primary: "#ea580c", secondary: "#64748b", tertiary: "#94a3b8" },
         dark: { primary: "#f97316", secondary: "#94a3b8", tertiary: "#64748b" },
+      },
+    },
+  },
+  contrast: {
+    /* accessibility: yellow-on-black high contrast; contrastOn() gives
+       these primaries black button text automatically */
+    label: "High Contrast",
+    variants: {
+      default: {
+        light: { primary: "#ffff00", secondary: "#ffe100", tertiary: "#ffd60a" },
+      },
+      amber: {
+        light: { primary: "#ffc107", secondary: "#ffb300", tertiary: "#ff8f00" },
       },
     },
   },

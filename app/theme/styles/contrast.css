@@ -1,0 +1,64 @@
+/*
+ * High Contrast theme — accessibility-first: black (and shades of
+ * black) for every background and structural element, yellow for
+ * everything a person reads or views on it. Yellow #ffff00 on #000000
+ * has a 19.6:1 contrast ratio (WCAG AAA at any text size).
+ *
+ * Loaded on demand by ThemeProvider when style === "contrast".
+ * Brand colors (yellow triad) come from the TS registry.
+ *
+ * Principles:
+ *  - structure is drawn with visible yellow borders, not shadows
+ *  - decorative effects (gradients, blur, reveal, ripple) stay off
+ *  - the focus ring is solid and thick — keyboard users come first
+ *  - the theme is inherently dark: it deliberately overrides the
+ *    light/dark mode setting (no :not([data-theme]) guard — unlike
+ *    radius/motion, ignoring the mode here IS the feature)
+ */
+
+:root[data-theme-style="contrast"] {
+  /* shades of black */
+  --background: #000000;
+  --surface: #0d0d0d;
+  --sidebar: #000000;
+
+  /* yellow for everything readable */
+  --foreground: #ffff00;
+  --muted: #d6c900; /* dimmer yellow, still ~13:1 on black */
+  --border: #ffff00;
+  --sidebar-foreground: #ffe100;
+  --sidebar-active: #ffff00;
+
+  /* structure via borders — no shadows anywhere */
+  --surface-shadow: 0 0 #0000;
+  --elevation-1: 0 0 #0000;
+  --elevation-2: 0 0 #0000;
+  --elevation-3: 0 0 #0000;
+
+  /* strong, fully opaque focus ring */
+  --focus-ring: 0 0 0 3px #000000, 0 0 0 6px #ffff00;
+
+  /* state overlays in currentColor (yellow) need higher opacities to
+     register on black */
+  --state-hover: 0.18;
+  --state-focus: 0.25;
+  --state-press: 0.3;
+
+  /* transparency-led effects: fully opaque */
+  --acrylic-bg: #000000;
+  --acrylic-blur: 0px;
+  --surface-backdrop: none;
+  --background-gradient: none;
+
+  /* decorative interaction effects stay off (defaults, restated) */
+  --ripple-opacity: 0;
+  --reveal-color: transparent;
+  --reveal-border-color: transparent;
+}
+
+/* Images render as yellow monochrome so photos/logos remain viewable
+   as "yellow on black" instead of full-color islands. */
+:root[data-theme-style="contrast"] img {
+  filter: grayscale(1) contrast(1.15) sepia(1) saturate(5)
+    hue-rotate(12deg) brightness(1.05);
+}
