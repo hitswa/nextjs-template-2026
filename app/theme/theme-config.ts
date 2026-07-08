@@ -180,8 +180,11 @@ export const THEME_STYLES: Record<
     /* Apple system palette: brighter tones in dark, per HIG */
     label: "Glass",
     variants: {
+      /* light primary is #0071e3 (Apple's web button blue) instead of
+         systemBlue #007aff — the latter fails WCAG AA with white text
+         (4.01:1), which is exactly why apple.com uses this shade */
       default: {
-        light: { primary: "#007aff", secondary: "#34c759", tertiary: "#ff9500" },
+        light: { primary: "#0071e3", secondary: "#34c759", tertiary: "#ff9500" },
         dark: { primary: "#0a84ff", secondary: "#30d158", tertiary: "#ff9f0a" },
       },
       aurora: {
@@ -287,18 +290,54 @@ export function resolveColors(
   return { ...base, ...settings.customColors };
 }
 
-/** Black or white text, whichever contrasts better with a hex color. */
-export function contrastOn(hex: string): string {
+/** WCAG relative luminance (sRGB-linearized) of a hex color; NaN when
+ *  unparsable. */
+function relativeLuminance(hex: string): number {
   const m = hex.replace("#", "");
   const full = m.length === 3 ? m.split("").map((c) => c + c).join("") : m;
   const int = parseInt(full, 16);
-  if (Number.isNaN(int) || full.length !== 6) return "#ffffff";
-  const r = (int >> 16) & 255;
-  const g = (int >> 8) & 255;
-  const b = int & 255;
-  // WCAG-ish relative luminance, good enough for fg picking
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 150 ? "#171717" : "#ffffff";
+  if (Number.isNaN(int) || full.length !== 6) return NaN;
+  const channel = (v: number) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return (
+    0.2126 * channel((int >> 16) & 255) +
+    0.7152 * channel((int >> 8) & 255) +
+    0.0722 * channel(int & 255)
+  );
+}
+
+function contrastRatio(l1: number, l2: number): number {
+  const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/* candidate text colors, in aesthetic preference order */
+const FG_CANDIDATES: Array<[hex: string, luminance: number]> = [
+  ["#ffffff", 1],
+  ["#171717", relativeLuminance("#171717")],
+  ["#000000", 0],
+];
+
+/** Text color for a given background: the first candidate that meets
+ *  WCAG AA (4.5:1) using real contrast math; if none does, the one
+ *  with the highest ratio. The old brightness heuristic mispicked
+ *  white on colors like #007aff (4.01:1 — an axe violation). */
+export function contrastOn(hex: string): string {
+  const bg = relativeLuminance(hex);
+  if (Number.isNaN(bg)) return "#ffffff";
+  let best = FG_CANDIDATES[0][0];
+  let bestRatio = 0;
+  for (const [color, lum] of FG_CANDIDATES) {
+    const ratio = contrastRatio(bg, lum);
+    if (ratio >= 4.5) return color;
+    if (ratio > bestRatio) {
+      bestRatio = ratio;
+      best = color;
+    }
+  }
+  return best;
 }
 
 /** The inline CSS variables ThemeProvider stamps on <html>. */

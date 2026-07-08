@@ -25,23 +25,8 @@ import {
   cssVarsFor,
   isThemeSettings,
   type ThemeSettings,
-  type ThemeStyle,
 } from "./theme-config";
 import { usePersistentPrefs } from "../lib/usePersistentPrefs";
-
-/*
- * Per-style stylesheets, loaded on demand the first time a style is
- * activated (the bundler splits each into its own CSS chunk). Styles
- * without an entry are fully defined by globals.css.
- */
-const STYLE_SHEETS: Partial<Record<ThemeStyle, () => Promise<unknown>>> = {
-  material: () => import("./styles/material.css"),
-  fluent: () => import("./styles/fluent.css"),
-  glass: () => import("./styles/glass.css"),
-  bootstrap: () => import("./styles/bootstrap.css"),
-  shadcn: () => import("./styles/shadcn.css"),
-  contrast: () => import("./styles/contrast.css"),
-};
 
 interface ThemeContextValue {
   settings: ThemeSettings;
@@ -95,12 +80,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     isThemeSettings,
   );
   const [resolvedMode, setResolvedMode] = useState<"light" | "dark">("light");
-
-  // Load the active style's stylesheet on demand (no-op once cached).
-  useEffect(() => {
-    if (!loaded) return;
-    STYLE_SHEETS[settings.style]?.();
-  }, [settings.style, loaded]);
 
   // Apply on every change. Re-runs on resolvedMode changes too, since
   // brand colors can differ per scheme (e.g. Material 3 dark). Gated on

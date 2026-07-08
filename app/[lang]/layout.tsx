@@ -2,6 +2,16 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
+/* All theme-style sheets ship with the page (each is scoped under its
+   own [data-theme-style=…], ~22KB raw total) so the persisted theme is
+   styled on first paint — no flash of the default theme while a lazy
+   CSS chunk loads. Order after globals.css preserves cascade layer 3. */
+import "../theme/styles/material.css";
+import "../theme/styles/fluent.css";
+import "../theme/styles/glass.css";
+import "../theme/styles/bootstrap.css";
+import "../theme/styles/shadcn.css";
+import "../theme/styles/contrast.css";
 import { ThemeProvider } from "../theme/ThemeProvider";
 import { ThemeInitScript } from "../theme/ThemeInitScript";
 import { dirFor, hasLocale } from "../i18n/config";

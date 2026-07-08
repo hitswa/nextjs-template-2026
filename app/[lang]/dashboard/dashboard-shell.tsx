@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useTheme } from "../../theme/ThemeProvider";
 import { ThemeSettingsPanel } from "../../theme/ThemeSettingsPanel";
 import { LocaleSwitcher } from "../../i18n/LocaleSwitcher";
@@ -132,7 +133,7 @@ export function DashboardShell({
           className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 pb-24"
         >
           {NAV_KEYS.map((key, i) => (
-            <a
+            <Link
               key={key}
               href={`/${lang}/dashboard`}
               aria-current={i === 0 ? "page" : undefined}
@@ -151,7 +152,7 @@ export function DashboardShell({
                 className="size-5 shrink-0 rounded bg-current opacity-40"
               />
               {!collapsed && dict.nav[key]}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -254,7 +255,9 @@ export function DashboardShell({
         <div className="grid grid-cols-12 gap-6">
           {/* Net-worth hero band */}
           <section className="col-span-12 flex min-h-44 flex-col justify-center gap-2 rounded-2xl bg-primary p-8 text-primary-foreground">
-            <h1 className="text-xs uppercase tracking-widest opacity-70">
+            {/* full opacity: alpha on text defeats the contrast guarantee
+                that contrastOn() provides for primary-foreground */}
+            <h1 className="text-xs font-medium uppercase tracking-widest">
               {dict.dashboard.totalNetWorth}
             </h1>
             {/* sample amount — demonstrates locale/currency prefs */}

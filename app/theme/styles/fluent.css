@@ -58,8 +58,8 @@
   --acrylic-bg: rgb(252 252 252 / 0.78);
   --acrylic-blur: 30px;
 
-  /* reveal highlight (signature Fluent hover effect) */
-  --reveal-color: rgb(0 0 0 / 0.04);
+  /* reveal: border glow only — the fill highlight is disabled */
+  --reveal-color: transparent;
   --reveal-border-color: rgb(0 0 0 / 0.32);
 
   /* Mica-style ambient canvas: faint brand-tinted washes drifting in
@@ -103,7 +103,7 @@
     --elevation-3: 0 8px 16px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
 
     --acrylic-bg: rgb(32 32 32 / 0.78);
-    --reveal-color: rgb(255 255 255 / 0.06);
+    --reveal-color: transparent;
     --reveal-border-color: rgb(255 255 255 / 0.4);
   }
 }
@@ -125,6 +125,6 @@
   --elevation-3: 0 8px 16px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
 
   --acrylic-bg: rgb(32 32 32 / 0.78);
-  --reveal-color: rgb(255 255 255 / 0.06);
+  --reveal-color: transparent;
   --reveal-border-color: rgb(255 255 255 / 0.4);
 }
