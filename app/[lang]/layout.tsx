@@ -21,6 +21,7 @@ import { CurrencyProvider } from "../i18n/CurrencyProvider";
 import { NumberProvider } from "../i18n/NumberProvider";
 import { RegionProvider } from "../i18n/RegionProvider";
 import { A11yDevChecker } from "../a11y/A11yDevChecker";
+import { I18nDevChecker } from "../i18n/I18nDevChecker";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -63,6 +64,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         <ThemeInitScript />
         <A11yDevChecker />
+        <I18nDevChecker />
         <ThemeProvider>
           <DateTimeProvider locale={lang}>
             <CurrencyProvider locale={lang}>
