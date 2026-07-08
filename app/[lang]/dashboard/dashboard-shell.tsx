@@ -14,7 +14,9 @@
  *
  * Sidebar states:
  *  - ≥lg: full (17.5rem) or icon rail (4.5rem), toggled by the burger
- *  - <lg: hidden; the burger opens it as an overlay drawer
+ *  - <lg: hidden; the burger opens it as an overlay drawer, always with
+ *    full items — the rail state is desktop-only but survives the trip
+ *    through mobile and reapplies back at ≥lg
  */
 
 import { useEffect, useState } from "react";
@@ -51,6 +53,10 @@ export function DashboardShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // The icon rail is a desktop-only presentation: the mobile drawer always
+  // shows full items, while `collapsed` is remembered for the next ≥lg view
+  const isRail = collapsed && !mobileOpen;
+
   const { settings, resolvedMode } = useTheme();
   const { brandName, tagline, logos } = settings.whitelabel;
 
@@ -73,12 +79,23 @@ export function DashboardShell({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
+
+  // Resizing up to ≥lg dismisses the drawer, so the static sidebar comes
+  // back in whatever collapsed/full state the user left it in
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 64rem)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
   const logo =
     resolvedMode === "dark"
-      ? collapsed
+      ? isRail
         ? logos.darkSmall
         : logos.darkLarge
-      : collapsed
+      : isRail
         ? logos.lightSmall
         : logos.lightLarge;
 
@@ -108,20 +125,20 @@ export function DashboardShell({
         } lg:static lg:z-auto lg:flex lg:w-auto`}
       >
         {/* Branding area — pinned to the top; whitelabel-driven */}
-        <div className={`shrink-0 py-8 ${collapsed ? "px-0 text-center" : "px-6"}`}>
+        <div className={`shrink-0 py-8 ${isRail ? "px-0 text-center" : "px-6"}`}>
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- data-URL logos
             <img
               src={logo}
               alt={brandName}
-              className={`mx-auto ${collapsed ? "h-8" : "h-10"} w-auto object-contain`}
+              className={`mx-auto ${isRail ? "h-8" : "h-10"} w-auto object-contain`}
             />
           ) : (
             <div className="text-2xl font-bold text-sidebar-active">
-              {collapsed ? brandName.charAt(0) : brandName}
+              {isRail ? brandName.charAt(0) : brandName}
             </div>
           )}
-          {!collapsed && tagline && (
+          {!isRail && tagline && (
             <div className="mt-1 text-xs tracking-wide">{tagline}</div>
           )}
         </div>
@@ -137,9 +154,9 @@ export function DashboardShell({
               key={key}
               href={`/${lang}/dashboard`}
               aria-current={i === 0 ? "page" : undefined}
-              title={collapsed ? dict.nav[key] : undefined}
+              title={isRail ? dict.nav[key] : undefined}
               className={`ripple state-layer flex items-center gap-3 rounded-lg py-3 text-sm ${
-                collapsed ? "justify-center px-0" : "px-4"
+                isRail ? "justify-center px-0" : "px-4"
               } ${
                 i === 0
                   ? "border-s-2 border-secondary bg-white/10 font-semibold text-sidebar-active"
@@ -151,7 +168,7 @@ export function DashboardShell({
                 aria-hidden="true"
                 className="size-5 shrink-0 rounded bg-current opacity-40"
               />
-              {!collapsed && dict.nav[key]}
+              {!isRail && dict.nav[key]}
             </Link>
           ))}
         </nav>
@@ -160,7 +177,7 @@ export function DashboardShell({
         <div
           aria-hidden="true"
           className={`shrink-0 border-t border-white/10 py-4 ${
-            collapsed ? "px-3" : "px-6"
+            isRail ? "px-3" : "px-6"
           }`}
         >
           <div className="h-10 rounded-lg bg-white/5" />
